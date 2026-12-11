@@ -2180,8 +2180,18 @@ ul {
   border-radius: clamp(14px, 1.8vw, 24px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: #111;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.case__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.case__scroll--mobile {
+  border: 6px solid #1c1c1e;
+  border-radius: clamp(28px, 3vw, 40px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .case__scroll img {
