@@ -181,16 +181,17 @@ CASES = [
         "slug": "webs", "title": "Brand websites",
         "title_es": "Webs de marca",
         "eyebrow": ("Brand · Web", "Marca · Web"),
-        "lead": ("Three sites where the brand is the experience: a karaoke bar, a writer and a fictional office of magic. Each one designed and built by me.",
-                 "Tres sitios donde la marca es la experiencia: un bar de karaoke, un escritor y una oficina mágica de ficción. Cada uno diseñado y construido por mí."),
+        "lead": ("Four sites where the brand is the experience: a barre studio, a karaoke bar, a writer and a fictional office of magic. Each one designed and built by me.",
+                 "Cuatro sitios donde la marca es la experiencia: un estudio de barre, un bar de karaoke, un escritor y una oficina mágica de ficción. Cada uno diseñado y construido por mí."),
         "meta": [
             (("Role", "Rol"), ("Designer and developer", "Diseñador y desarrollador")),
             (("Built with", "Hecho con"), ("HTML · CSS · JavaScript", "HTML · CSS · JavaScript")),
-            (("Projects", "Proyectos"), ("Nick Havana · Felipe Morris · OAM", "Nick Havana · Felipe Morris · OAM")),
+            (("Projects", "Proyectos"), ("Eira Barre · Nick Havana · Felipe Morris · OAM", "Eira Barre · Nick Havana · Felipe Morris · OAM")),
             (("Year", "Año"), ("2026", "2026")),
         ],
         "problem": None, "decisions": [],
         "galleries": [
+            {"title": ("Eira Barre", "Eira Barre"), "desc": ("The website for a boutique barre studio in Cali: the three classes, the first-week offer, the studio's philosophy, plans and online booking, with WhatsApp one tap away.", "El sitio de un estudio boutique de barre en Cali: las tres clases, la oferta de la primera semana, la filosofía del estudio, los planes y la reserva en línea, con WhatsApp a un toque."), "kind": "landing", "imgs": ["webs/eira-web-full", "webs/eira-web-mobile"], "link": "https://eirabarre.com"},
             {"title": ("Nick Havana", "Nick Havana"), "desc": ("The website for Bogotá's original karaoke bar, built for its rebrand: an opening curtain, the menu, song requests, table bookings and the brand manual.", "El sitio del bar de karaoke original de Bogotá, hecho para su rebranding: un telón de apertura, la carta, pedir canciones, reservar mesa y el manual de marca."), "kind": "landing", "imgs": ["webs/nick-web-full", "webs/nick-web-mobile"], "link": "https://nick-havana.vercel.app"},
             {"title": ("Felipe Morris", "Felipe Morris"), "desc": ("An author page for a Colombian writer and his first book of river chronicles, with the trailer, the trips behind the book and the Paris launch.", "Una página de autor para un escritor colombiano y su primer libro de crónicas de ríos, con el tráiler, los viajes detrás del libro y el lanzamiento en París."), "kind": "landing", "imgs": ["webs/morris-web-full", "webs/morris-web-mobile"], "link": "https://felipe-morris.vercel.app"},
             {"title": ("Oficina de Asuntos Mágicos", "Oficina de Asuntos Mágicos"), "desc": ("A website for a fictional brand from a branding class. The intro and the interactions add the experience the brandbook could only describe.", "Un sitio para una marca de ficción de una clase de branding. La intro y las interacciones agregan la experiencia que el manual solo podía describir."), "kind": "landing", "imgs": ["webs/oam-web-full", "webs/oam-web-mobile"], "link": "https://oficina-asuntos-magicos.vercel.app"},
@@ -212,7 +213,7 @@ COMMON = {
     "case.kipu.card": ("Savings app and card for teenagers", "App de ahorro y tarjeta para adolescentes"),
     "case.peek.card": ("One photo a day, for close friends", "Una foto al día, para amigos cercanos"),
     "case.glubuddy.card": ("Glucose tracking for young people", "Seguimiento de glucosa para jóvenes"),
-    "case.webs.card": ("Nick Havana · Felipe Morris · OAM", "Nick Havana · Felipe Morris · OAM"),
+    "case.webs.card": ("Eira Barre · Nick Havana · Felipe Morris · OAM", "Eira Barre · Nick Havana · Felipe Morris · OAM"),
     "workIndex.lead": ("Products I founded and built, concepts designed end to end, and brand websites.", "Productos que fundé y construí, conceptos diseñados de principio a fin y webs de marca."),
 }
 
