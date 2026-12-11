@@ -2591,3 +2591,18 @@ ul {
     color: #000;
   }
 }
+
+/* Section labels: "My skills" over the skill groups, "My work" over the stack */
+.about__skills-title {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.work-title {
+  text-align: center;
+  padding: clamp(40px, 6vw, 88px) 19px 0;
+}
+
+.work-title .about__eyebrow {
+  margin-bottom: 0;
+}
