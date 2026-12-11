@@ -1868,36 +1868,77 @@ ul {
 }
 
 @media (max-width: 560px) {
+  /* Phones: one compact row (logo · links · language · CTA) instead of two
+     wrapped rows, so the sticky pill stays short and never covers content. */
   .nav {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: center;
     justify-content: space-between;
-    row-gap: 11px;
+    column-gap: 8px;
+    padding: 10px 14px;
   }
 
   .nav__start {
     order: 1;
+    flex: none;
   }
 
-  /* "Ask my agent" is a desktop-only balance detail (see .nav__end) — on
-     mobile there's no side-by-side row to balance, and its label (especially
-     the Spanish "Preguntale a mi agente") was wide enough to overflow this
-     row entirely, pushing .nav__end off-screen and making the WHOLE PAGE
-     horizontally scrollable. The agent section is still reachable by
-     scrolling normally. */
+  .nav__logo img {
+    height: 26px;
+    width: auto;
+  }
+
+  /* "Ask my agent" stays desktop-only: its Spanish label alone would
+     overflow this row. The agent section is still reachable by scrolling. */
   .nav__agent {
     display: none;
   }
 
-  .nav__end {
+  .nav__links {
     order: 2;
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
   }
 
-  .nav__links {
+  .nav__links a,
+  .nav--collapsed .nav__links a {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .nav__end,
+  .nav--collapsed .nav__end {
     order: 3;
-    flex-basis: 100%;
-    justify-content: center;
-    gap: 16px;
+    flex: none;
+    gap: 6px;
+  }
+
+  .lang-switch__btn,
+  .nav--collapsed .lang-switch__btn {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .nav__cta,
+  .nav--collapsed .nav__cta,
+  .nav__cta:hover,
+  .nav--collapsed .nav__cta:hover {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .nav__cta::before,
+  .nav__cta::after {
+    display: none;
+  }
+
+  .nav--collapsed {
+    width: calc(100% - 16px);
+    margin: 8px auto 0;
+    padding: 8px 12px;
   }
 
   .cta {
@@ -2538,4 +2579,15 @@ ul {
 }
 .case__live::after {
   content: none;
+}
+
+@media (max-width: 560px) {
+  .nav__cta,
+  .nav--collapsed .nav__cta,
+  .nav__cta:hover,
+  .nav__cta:focus-visible,
+  .nav--collapsed .nav__cta:hover {
+    padding: 7px 12px;
+    color: #000;
+  }
 }
