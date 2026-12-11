@@ -5,8 +5,11 @@
   if (!stage || !workEl || cards.length === 0) return;
 
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const isTouch = window.matchMedia("(pointer: coarse)").matches;
-  if (prefersReduced || isTouch) return; // keep the plain static grid, no scroll pinning
+  if (prefersReduced) return; // keep the plain static grid, no scroll pinning
+
+  // Phones get the same stack-to-spread animation, but the cards land in a
+  // 2x2 grid instead of a single row of four.
+  const mobileMQ = window.matchMedia("(max-width: 760px)");
 
   stage.classList.add("work-stage--animated");
 
@@ -24,6 +27,13 @@
     { x: 12.5, y: 0, rotate: 1 },
     { x: 37.5, y: 0, rotate: 3 },
   ];
+  // x is % of the viewport width, y % of the pinned panel height.
+  const END_MOBILE = [
+    { x: -20, y: -16, rotate: -2 },
+    { x: 20, y: -16, rotate: 2 },
+    { x: -20, y: 26, rotate: 1 },
+    { x: 20, y: 26, rotate: -1 },
+  ];
 
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -40,10 +50,11 @@
     const p = easeInOutCubic(raw);
 
     const box = workEl.getBoundingClientRect();
+    const ends = mobileMQ.matches ? END_MOBILE : END;
 
     cards.forEach((card, i) => {
       const start = START[i % START.length];
-      const end = END[i % END.length];
+      const end = ends[i % ends.length];
       const x = lerp(start.x, end.x, p);
       const y = lerp(start.y, end.y, p);
       const rotate = lerp(start.rotate, end.rotate, p);

@@ -849,6 +849,7 @@ ul {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   display: block;
   overflow: hidden;
   max-width: none;
@@ -864,6 +865,19 @@ ul {
   transform: translate(-50%, -50%);
   box-shadow: 0 19px 48px rgba(0, 0, 0, 0.35);
   will-change: transform;
+}
+
+@media (max-width: 760px) {
+  .work-stage.work-stage--animated {
+    height: 220vh;
+    height: 220svh;
+  }
+
+  .work-stage--animated .work__card {
+    width: 37vw;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
 }
 
 .work-see-all {
@@ -2082,7 +2096,7 @@ ul {
 }
 
 .case__scroll {
-  height: min(78vh, 760px);
+  max-height: min(78vh, 760px);
   overflow-y: auto;
   border-radius: clamp(14px, 1.8vw, 24px);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -2229,5 +2243,23 @@ ul {
 @media (max-width: 760px) {
   .work-index__grid--cases {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: inputs at 16px so iOS Safari doesn't zoom the page on focus, and
+   form labels big enough to read. */
+@media (max-width: 760px) {
+  .contact-form__field {
+    font-size: 13px;
+  }
+
+  .contact-form__field input,
+  .contact-form__field textarea,
+  .agent-chat__textarea {
+    font-size: 16px;
+  }
+
+  .contact-form__submit {
+    font-size: 15px;
   }
 }
