@@ -2263,3 +2263,279 @@ ul {
     font-size: 15px;
   }
 }
+
+/* ===================================================================
+   UI polish (adapted from 21st.dev patterns, vanilla CSS)
+   =================================================================== */
+
+/* ---- Interactive hover buttons: a dot that grows to fill the pill,
+   the label slides and an arrow comes in (Magic UI "Interactive Hover
+   Button"). Light pills fill dark, dark pills fill light. ---- */
+.nav__cta,
+.contact-form__submit,
+.cta__button,
+.case__live {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.nav__cta,
+.contact-form__submit {
+  padding-left: calc(clamp(14px, 1.6vw, 21px) + 12px);
+}
+
+.nav__cta::before,
+.contact-form__submit::before,
+.case__live::before {
+  content: "";
+  position: absolute;
+  left: clamp(12px, 1.2vw, 16px);
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #000;
+  z-index: -1;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav__cta::after,
+.contact-form__submit::after,
+.case__live::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 0;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1), margin 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav__cta,
+.contact-form__submit {
+  transition: color 0.35s ease, padding 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+}
+
+.nav__cta:hover,
+.nav__cta:focus-visible,
+.contact-form__submit:hover,
+.contact-form__submit:focus-visible {
+  color: #fff;
+  transform: none;
+  box-shadow: none;
+  padding-left: clamp(14px, 1.6vw, 21px);
+}
+
+.nav__cta:hover::before,
+.nav__cta:focus-visible::before,
+.contact-form__submit:hover::before,
+.contact-form__submit:focus-visible::before,
+.case__live:hover::before,
+.case__live:focus-visible::before {
+  transform: scale(60);
+}
+
+.nav__cta:hover::after,
+.nav__cta:focus-visible::after,
+.contact-form__submit:hover::after,
+.contact-form__submit:focus-visible::after,
+.case__live:hover::after,
+.case__live:focus-visible::after {
+  max-width: 1.2em;
+  margin-left: 0.4em;
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero CTA keeps its gradient ring; the inside fills white from a dot. */
+.cta__button > span,
+.cta__button > img {
+  position: relative;
+  z-index: 1;
+}
+
+.cta__button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--white);
+  transform: scale(0);
+  z-index: 0;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta__button:hover::before,
+.cta__button:focus-visible::before {
+  transform: scale(45);
+}
+
+.cta__button {
+  transition: transform 0.2s ease, color 0.35s ease;
+}
+
+.cta__button:hover,
+.cta__button:focus-visible {
+  color: #000;
+}
+
+.cta__button:hover .cta__button-arrow,
+.cta__button:focus-visible .cta__button-arrow {
+  filter: invert(1);
+  transform: translateX(4px);
+}
+
+/* "Visit the site" links become quiet outline pills. */
+.case__live {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px 10px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  transition: color 0.35s ease, border-color 0.35s ease, padding 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.case__live::before {
+  background: var(--white);
+}
+
+.case__live:hover,
+.case__live:focus-visible {
+  color: #000;
+  border-color: var(--white);
+  padding-left: 18px;
+}
+
+/* ---- Hero: words blur into focus (21st "Blur Reveal") ---- */
+.blur-in {
+  display: inline-block;
+  animation: blur-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0ms) + 120ms);
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.25em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* ---- Hero: rotating role word (21st "Word Carousel") ---- */
+.word-rotator {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.word-rotator > span {
+  grid-area: 1 / 1;
+  display: inline-block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease;
+}
+
+.word-rotator__word.is-entering {
+  transform: translateY(70%);
+  opacity: 0;
+  filter: blur(6px);
+}
+
+.word-rotator > .is-leaving {
+  transform: translateY(-70%);
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* ---- Case pages: paragraph lights up as you scroll (21st "Text Reveal") ---- */
+.scrub .scrub-word {
+  color: rgba(255, 255, 255, 0.22);
+  transition: color 0.35s ease;
+}
+
+.scrub .scrub-word.is-lit {
+  color: var(--white);
+}
+
+/* ---- Cards: cursor spotlight ---- */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.09), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.45), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.spotlight:hover::before,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blur-in {
+    animation: none;
+  }
+  .nav__cta::before,
+  .contact-form__submit::before,
+  .case__live::before,
+  .cta__button::before {
+    transition: none;
+  }
+}
+
+/* polish fixes */
+.nav--collapsed .nav__cta {
+  padding-left: 25px;
+}
+.nav--collapsed .nav__cta::before {
+  left: 11px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+}
+.nav--collapsed .nav__cta:hover,
+.nav--collapsed .nav__cta:focus-visible {
+  padding-left: 13px;
+}
+.case__live:hover::before,
+.case__live:focus-visible::before {
+  transform: scale(120);
+}
+.case__live::after {
+  content: none;
+}

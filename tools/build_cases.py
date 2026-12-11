@@ -266,6 +266,8 @@ def build():
     _, tail = rest.split("</main>", 1)
     if "i18n-cases.js" not in tail:
         tail = tail.replace('<script src="i18n.js"></script>', '<script src="i18n-cases.js"></script>\n  <script src="i18n.js"></script>')
+    if "ui-polish.js" not in tail:
+        tail = tail.replace('<script src="logo-blink.js"></script>', '<script src="logo-blink.js"></script>\n  <script src="ui-polish.js"></script>')
 
     order = [c["slug"] for c in CASES]
     for idx, c in enumerate(CASES):
