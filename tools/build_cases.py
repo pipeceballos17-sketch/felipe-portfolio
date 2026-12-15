@@ -139,9 +139,10 @@ CASES = [
             {"title": ("Card", "Tarjeta"), "desc": ("The card, transactions, sending money to friends and card controls.", "La tarjeta, movimientos, enviar plata a amigos y controles."), "kind": "phones", "imgs": [f"kipu/k{i:02d}" for i in range(16, 20)]},
             {"title": ("Start a business", "Emprende"), "desc": ("A five-lesson path, a pricing calculator and a simple sales log.", "Una ruta de cinco lecciones, una calculadora de precios y un registro de ventas."), "kind": "phones", "imgs": [f"kipu/k{i:02d}" for i in range(20, 24)]},
             {"title": ("Profile and parents", "Perfil y papás"), "desc": ("Profile, the parent view and security.", "Perfil, la vista para papás y seguridad."), "kind": "phones", "imgs": [f"kipu/k{i:02d}" for i in range(24, 27)]},
-            {"title": ("Website", "Sitio web"), "desc": ("One page for teens with a section for parents, on desktop and phone.", "Una página para adolescentes con una sección para papás, en computador y celular."), "kind": "landing", "imgs": ["kipu/landing-desktop", "kipu/landing-mobile"]},
+            {"title": ("Website", "Sitio web"), "desc": ("One page for teens with a section for parents, on desktop and phone.", "Una página para adolescentes con una sección para papás, en computador y celular."), "kind": "landing", "imgs": ["kipu/landing-desktop", "kipu/landing-mobile"], "link": "https://kipu-web-eight.vercel.app"},
             {"title": ("Brand", "Marca"), "desc": None, "kind": "wide", "imgs": ["kipu/brand"]},
         ],
+        "live": "https://kipu-web-eight.vercel.app",
     },
     {
         "slug": "peek", "title": "Peek",
