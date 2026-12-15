@@ -2606,3 +2606,18 @@ ul {
 .work-title .about__eyebrow {
   margin-bottom: 0;
 }
+
+/* On phones the link button drops the long address and keeps the label */
+@media (max-width: 480px) {
+  .case__live {
+    font-size: 0;
+  }
+
+  .case__live span {
+    font-size: 14px;
+  }
+
+  .case__live span::after {
+    content: " ↗";
+  }
+}

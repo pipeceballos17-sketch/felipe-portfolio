@@ -62,7 +62,7 @@ CASES = [
         "meta": [
             (("Role", "Rol"), ("Product designer, brand", "Diseñador de producto, marca")),
             (("Platforms", "Plataformas"), ("iOS app · Venue web app · Website", "App iOS · Web para lugares · Sitio web")),
-            (("Scope", "Alcance"), ("Brand, 21 app screens, 4 venue screens, landing", "Marca, 21 pantallas, 4 pantallas web, landing")),
+            (("Scope", "Alcance"), ("Brand, 21 app screens, 4 venue screens, bilingual website", "Marca, 21 pantallas, 4 pantallas web, sitio bilingüe")),
             (("Type", "Tipo"), ("Concept", "Concepto")),
         ],
         "problem": ("Restaurants pay influencers for one post that feels like an ad, while their regulars photograph every plate and get nothing back. Comped makes those guests the marketing: a real story from a real table, paid in food instead of cash, and checked automatically so the staff never has to judge a post.",
@@ -79,9 +79,10 @@ CASES = [
             {"title": ("Post and get comped", "Publicar y recibir el comp"), "desc": ("What to post, the story, the check, the code, and what happens when a tag is missing.", "Qué publicar, la historia, la verificación, el código y qué pasa cuando falta una etiqueta."), "kind": "phones", "imgs": [f"comped/c{i:02d}" for i in range(12, 18)]},
             {"title": ("Your account", "Tu cuenta"), "desc": ("Comps, level, notifications and inviting friends.", "Comps, nivel, notificaciones e invitar amigos."), "kind": "phones", "imgs": [f"comped/c{i:02d}" for i in range(18, 22)]},
             {"title": ("For venues", "Para los lugares"), "desc": ("An overview, every story, the offer editor and printable table codes.", "Un resumen, todas las historias, el editor de la oferta y los códigos para imprimir en las mesas."), "kind": "grid2", "imgs": ["comped/w1", "comped/w2", "comped/w3", "comped/w4"]},
-            {"title": ("Website", "Sitio web"), "desc": ("One page for guests with a clear section for venues, on desktop and phone.", "Una página para clientes con una sección clara para los lugares, en computador y celular."), "kind": "landing", "imgs": ["comped/landing-desktop", "comped/landing-mobile"]},
+            {"title": ("Website", "Sitio web"), "desc": ("A bilingual page in English and Spanish. The menu works: pick another dish and the story and the code change with it.", "Una página en español e inglés. El menú funciona: al elegir otro plato cambian la historia y el código."), "kind": "landing", "imgs": ["comped/landing-desktop", "comped/landing-mobile"], "link": "https://comped-web-gamma.vercel.app"},
             {"title": ("Brand", "Marca"), "desc": None, "kind": "wide", "imgs": ["comped/brand"]},
         ],
+        "live": "https://comped-web-gamma.vercel.app",
     },
     {
         "slug": "snipo", "title": "Snipo",
