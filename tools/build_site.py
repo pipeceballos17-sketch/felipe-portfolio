@@ -152,11 +152,11 @@ SITE = [
          ],
          media=("site", ["v3/bio-portada"])),
     dict(slug="refruto", title="Refruto", bg="#b95638", ink="#fff", disc=["brand", "3d"], size=12,
-         kind=("Class project", "Proyecto de clase"),
+         kind=("Class project, made in a group", "Proyecto de clase, hecho en grupo"),
          line=("A tea bag made of fruit peel", "Una bolsa de té hecha de cáscara de fruta"),
          idea=("The packaging is the food.", "El empaque es el alimento."),
-         lead=("Fruit peel becomes a thin sheet that works as a tea bag. You pour hot water, it gives colour and flavour, and what's left is eaten or composted. I did the research, the material tests, the brand and the business model.",
-               "La cáscara de fruta se vuelve una lámina delgada que sirve de bolsa de té. Echas agua caliente, suelta color y sabor, y lo que queda se come o se composta. Hice la investigación, las pruebas de material, la marca y el modelo de negocio."),
+         lead=("Fruit peel becomes a thin sheet that works as a tea bag. You pour hot water, it gives colour and flavour, and what's left is eaten or composted. We did the research, the material tests, the brand and the business model.",
+               "La cáscara de fruta se vuelve una lámina delgada que sirve de bolsa de té. Echas agua caliente, suelta color y sabor, y lo que queda se come o se composta. Hicimos la investigación, las pruebas de material, la marca y el modelo de negocio."),
          strategy=[
              (("The problem", "El problema"), ("Colombia loses or wastes 6.1 million tonnes of fruit and vegetables a year, according to its planning department. Peel is part of that, with its pectin, fibre and flavour still in it.",
               "Colombia pierde o desperdicia 6,1 millones de toneladas de frutas y verduras al año, según el DNP. La cáscara es parte de eso, todavía con su pectina, su fibra y su sabor.")),
@@ -206,6 +206,27 @@ SITE = [
          lead=webs["Eira Barre"]["desc"],
          galleries=[dict(title=None, desc=None, kind="row", imgs=["v3/eira-0", "v3/eira-1"]), landing("Eira Barre")],
          live="https://eirabarre.com", media=("site", ["v3/eira-0"])),
+    dict(slug="gotafria", title="Gota Fría", bg="#1d241c", ink="#f4f4f2", disc=["brand"], size=12,
+         kind=("Class project, 2024", "Proyecto de clase, 2024"),
+         line=("A mezcal with a face on the bottle", "Un mezcal con cara en la botella"),
+         idea=("The F is the nose. The drop is the tear.", "La F es la nariz. La gota es la lágrima."),
+         lead=("Gota Fría means cold drop. It's a mezcal brand I made for Universos Visuales, a class at Universidad de los Andes: the name, the mark, the lettering, the label and the poster.",
+               "Una marca de mezcal que hice para Universos Visuales, una clase de la Universidad de los Andes: el nombre, el símbolo, la letra, la etiqueta y el póster."),
+         strategy=[
+             (("The mark", "El símbolo"), ("A few brush strokes make a face with its eyes closed. The nose is also the F of Fría, and a single drop falls from one eye. It's the name, drawn.",
+              "Unos pocos trazos hacen una cara con los ojos cerrados. La nariz también es la F de Fría, y de un ojo cae una sola gota. Es el nombre, dibujado.")),
+             (("The lettering", "La letra"), ("The first label used heavy, chipped letters that fought with the face. The final one has a line close to the weight of the drawing, with a cross inside the O.",
+              "La primera etiqueta tenía letras pesadas, como talladas, que peleaban con la cara. La final tiene un trazo de peso parecido al del dibujo, con una cruz dentro de la O.")),
+             (("The label", "La etiqueta"), ("One ink on white. The face takes half of it, so it's what you see first on a shelf. The line under the name, gota por gota, means drop by drop.",
+              "Una tinta sobre blanco. La cara ocupa la mitad, así que es lo primero que se ve en un estante. Debajo del nombre dice: gota por gota.")),
+         ],
+         galleries=[
+             dict(title=("From sketch to mark", "Del boceto al símbolo"), desc=("In the first drawing the nose was only a line.", "En el primer dibujo la nariz era solo una línea."), kind="row", imgs=["v3/gota-boceto", "v3/gota-marca"]),
+             dict(title=("First label, final label", "Primera etiqueta, etiqueta final"), desc=None, kind="row", imgs=["v3/gota-etiqueta-1", "v3/gota-etiqueta-2"]),
+             dict(title=("The pattern", "El patrón"), desc=("The same face, eight times around a circle, and repeated.", "La misma cara, ocho veces en círculo, y repetida."), kind="row", imgs=["v3/gota-rueda", "v3/gota-patron"]),
+             dict(title=("The poster", "El póster"), desc=None, kind="row", imgs=["v3/gota-foto"]),
+         ],
+         media=("trio", ["v3/gota-etiqueta-2", "v3/gota-botella", "v3/gota-marca"])),
     dict(slug="peek", bg="#ffffff", ink="#0a0a0a", disc=["product", "brand"], size=6, kind=CONCEPT,
          line=("One photo a day, for close friends", "Una foto al día, para amigos cercanos"),
          idea=("A calendar, not a feed.", "Un calendario, no un feed."),
@@ -236,7 +257,7 @@ for p in SITE:
 # The moving shelf on the first screen: (image, project, css kind)
 SHELF = [("kipu/k01", "kipu", "phone"), ("v3/nick-0", "nick", "wide"), ("v3/band-v4", "band", "wide"), ("comped/c13", "comped", "phone"), ("v3/refruto-pour", "refruto", "tall"),
          ("v3/film-24", "film", "photo"), ("v3/oam-0", "oam", "wide"), ("croudy/v3/reporte", "croudy", "phone"), ("v3/bio-portada", "biobricks", "wide"),
-         ("peek/p14", "peek", "phone"), ("v3/morris-4", "morris", "wide"), ("snipo/wf-cuts", "snipo", "phone")]
+         ("peek/p14", "peek", "phone"), ("v3/gota-foto", "gotafria", "tall"), ("v3/morris-4", "morris", "wide"), ("snipo/wf-cuts", "snipo", "phone")]
 
 
 # ---------------------------------------------------------------- helpers
