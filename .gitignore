@@ -2,3 +2,4 @@
 Thumbs.db
 
 .vercel
+__pycache__/

@@ -44,7 +44,7 @@ CASES = [
              "kind": "phones", "imgs": ["croudy/app2/snipo", "croudy/app2/t-videos", "croudy/app2/j-review", "croudy/app2/j-approved"]},
             {"title": ("Get paid", "Recibir el pago"), "desc": ("US$10 per approved video plus a bonus for real views, counted for 30 days and paid every Monday. Every rule is written out where the creator can see it.", "US$10 por video aprobado más un bono por vistas reales, contadas durante 30 días y pagadas cada lunes. Cada regla está escrita donde el creador la ve."),
              "kind": "phones", "imgs": ["croudy/app2/t-earnings", "croudy/app2/j-counting", "croudy/app2/rules", "croudy/app2/notif"]},
-            {"title": ("Website for brands", "Sitio para marcas"), "desc": ("The brand landing: the promise, a wall of real creators, how a campaign runs from brief to payout, pricing and the founder spots.", "La landing de marcas: la promesa, un muro de creadores reales, cómo corre una campaña del brief al pago, precios y los cupos de fundador."),
+            {"title": ("Website for brands", "Sitio para marcas"), "desc": ("The brand landing: the promise, a wall of creator videos, how a campaign runs from brief to payout, pricing and the founder spots.", "La landing de marcas: la promesa, un muro de videos de creadores, cómo corre una campaña del brief al pago, precios y los cupos de fundador."),
              "kind": "landing", "imgs": ["croudy/web-brands-full", "croudy/web-brands-mobile-full"], "link": "https://getcroudy.com"},
             {"title": ("Website for creators", "Sitio para creadores"), "desc": ("The creator landing, built for the phone because most of it arrives from WhatsApp: three steps, Snipo, the pay and the sign-up.", "La landing de creadores, pensada para el celular porque casi todo llega desde WhatsApp: tres pasos, Snipo, el pago y el registro."),
              "kind": "landing", "imgs": ["croudy/web-creators-full", "croudy/web-creators-mobile-full"], "link": "https://getcroudy.com/creators"},
@@ -186,7 +186,7 @@ CASES = [
         ],
         "problem": None, "decisions": [],
         "galleries": [
-            {"title": ("App screens", "Pantallas de la app"), "desc": ("Hover or tap a screen to read what it does.", "Pasa el cursor o toca una pantalla para ver qué hace."), "kind": "glubuddy", "imgs": []},
+            {"title": ("App screens", "Pantallas de la app"), "desc": ("Fifteen screens, from login to asking for supplies.", "Quince pantallas, del inicio de sesión a pedir insumos."), "kind": "glubuddy", "imgs": []},
             {"title": ("Wireframes", "Wireframes"), "desc": None, "kind": "phones", "imgs": [f"wf-{i:02d}" for i in range(1, 14)]},
         ],
     },

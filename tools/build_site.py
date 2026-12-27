@@ -1,0 +1,420 @@
+"""Build the whole site: index.html and one work-<slug>.html per project.
+
+Run from the repo root:  python tools/build_site.py
+Every text is a pair (english, spanish). Long product cases live in build_cases.py (CASES);
+the projects, their order, color and idea live here in SITE.
+"""
+import html
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from build_cases import CASES as OLD
+
+ROOT = Path(__file__).resolve().parent.parent
+URL = "https://felipe-portfolio-chi.vercel.app"
+MAIL = "pipe.ceballos17@gmail.com"
+
+DISC = {
+    "product": ("Product", "Producto"),
+    "brand": ("Brand and strategy", "Marca y estrategia"),
+    "web": ("Web", "Web"),
+    "3d": ("3D and material", "3D y material"),
+    "photo": ("Photography", "Fotografía"),
+}
+
+old = {c["slug"]: c for c in OLD}
+webs = {g["title"][0]: g for g in old["webs"]["galleries"]}
+CONCEPT = ("Concept", "Concepto")
+CLASS = ("Class project", "Proyecto de clase")
+SITEKIND = ("Website", "Sitio web")
+
+
+def landing(name):
+    g = dict(webs[name])
+    g["title"] = ("The full site", "El sitio completo")
+    g["desc"] = None
+    return g
+
+
+SITE = [
+    dict(slug="croudy", bg="#0481f4", ink="#fff", disc=["product", "brand", "web"], size=12,
+         kind=("My company", "Mi empresa"),
+         line=("A platform where brands pay creators for short videos", "Una plataforma donde las marcas les pagan a creadores por videos cortos"),
+         idea=("The brand pays only for the videos it approves.", "La marca paga solo los videos que aprueba."),
+         lead=("Brands set a budget, creators record short videos, and the brand approves each one before paying. I founded Croudy, and I designed and built all of it: the brand, the website, the brand portal and the app.",
+               "Las marcas ponen un presupuesto, los creadores graban videos cortos y la marca aprueba cada uno antes de pagar. Fundé Croudy, y diseñé y construí todo: la marca, el sitio, el portal de marcas y la app."),
+         meta=[
+             (("Role", "Rol"), ("Founder, designer, developer", "Fundador, diseñador, desarrollador")),
+             (("What I made", "Qué hice"), ("Brand, website, brand portal, iOS and Android app", "Marca, sitio, portal de marcas, app para iOS y Android")),
+             (("Built with", "Hecho con"), ("Figma, Claude, Next.js, Expo, Supabase", "Figma, Claude, Next.js, Expo, Supabase")),
+             (("Status", "Estado"), ("Website and portal live, app in testing", "Sitio y portal en vivo, app en pruebas")),
+         ],
+         problem=("Word of mouth moved to TikTok and Reels, but brands still run it by hand: looking for creators, chasing them on WhatsApp, reviewing every cut and paying from a spreadsheet.",
+                  "El voz a voz se mudó a TikTok y Reels, pero las marcas lo siguen manejando a mano: buscar creadores, perseguirlos por WhatsApp, revisar cada corte y pagar desde una hoja de cálculo."),
+         decisions=[
+             (("The waiting problem", "El problema de la espera"), ("A creator posts today and gets paid for the views more than a week later. That gap is where people quit. The home screen, the morning report and the streak fill it with real news: views, clicks and money on the way.",
+                                                                   "Un creador publica hoy y cobra las vistas más de una semana después. En ese vacío la gente se va. El inicio, el reporte de la mañana y la racha lo llenan con noticias reales: vistas, clics y plata en camino.")),
+             (("Levels by views, not followers", "Niveles por vistas, no por seguidores"), ("Someone with 300 followers can make the best video of the month. Levels count the views of approved videos, so a new account can reach Pro.",
+                                                                                         "Alguien con 300 seguidores puede hacer el mejor video del mes. Los niveles cuentan las vistas de los videos aprobados, así una cuenta nueva puede llegar a Pro.")),
+             (("Views don't always sell", "Las vistas no siempre venden"), ("Each creator gets a code and a link. The brand sees who brought results, which is often not the video with the most views.",
+                                                                      "Cada creador tiene un código y un link. La marca ve quién trajo resultados, y muchas veces no es el video con más vistas.")),
+             (("No middleman", "Sin intermediarios"), ("Brands open the campaign, pick creators and approve videos on their own. It has to work without a team behind every campaign.",
+                                                      "Las marcas abren la campaña, eligen creadores y aprueban videos por su cuenta. Tiene que funcionar sin un equipo detrás de cada campaña.")),
+         ],
+         galleries=[
+             dict(title=("The creator's day", "El día del creador"), desc=("What to record today, how the month is going and what happened overnight. The numbers on every screen are examples.", "Qué grabar hoy, cómo va el mes y qué pasó en la noche. Los números de las pantallas son de ejemplo."), kind="phones", imgs=["croudy/v3/hoy", "croudy/v3/reporte", "croudy/v3/numeros", "croudy/v3/video"]),
+             dict(title=("Reasons to come back", "Razones para volver"), desc=("Every reward is tied to approved videos and real views. There are no points for opening the app.", "Cada premio depende de videos aprobados y vistas reales. No hay puntos por abrir la app."), kind="phones", imgs=["croudy/v3/racha", "croudy/v3/nivel", "croudy/v3/pro", "croudy/v3/misiones"]),
+             dict(title=("Starting out", "El comienzo"), desc=("Sign-up asks how much you want to earn and answers with a plan. Each campaign shows the pay before anything else.", "El registro pregunta cuánto quieres ganar y responde con un plan. Cada campaña muestra el pago antes que todo lo demás."), kind="phones", imgs=["croudy/v3/donde", "croudy/v3/meta", "croudy/v3/resultados", "croudy/v3/perfil"]),
+             dict(title=("Paying for results", "Pagar por resultados"), desc=("The next step for the brand portal, designed in Figma: choose a goal, decide how it's measured and see which creator brought each install.", "El siguiente paso del portal de marcas, diseñado en Figma: elegir una meta, decidir cómo se mide y ver qué creador trajo cada instalación."), kind="row", imgs=["croudy/v3/portal-resultados"]),
+             dict(title=None, desc=None, kind="row", imgs=["croudy/v3/portal-meta", "croudy/v3/portal-medir"]),
+             dict(title=("Website for brands", "Sitio para marcas"), desc=None, kind="landing", imgs=["croudy/v3/web-marcas-d", "croudy/v3/web-marcas-m"], link="https://getcroudy.com"),
+             dict(title=("Website for creators", "Sitio para creadores"), desc=None, kind="landing", imgs=["croudy/v3/web-creadores-d", "croudy/v3/web-creadores-m"], link="https://getcroudy.com/creators"),
+         ],
+         live="https://getcroudy.com",
+         media=("phones", ["croudy/v3/hoy", "croudy/v3/reporte", "croudy/v3/numeros", "croudy/v3/racha"])),
+    dict(slug="nick", title="Nick Havana", bg="#eae3d7", ink="#231e1b", disc=["brand", "web"], size=12,
+         kind=("Class project for a real bar, team of five", "Proyecto de clase para un bar real, equipo de cinco"),
+         line=("Rebrand of Bogotá's original karaoke bar", "Rebranding del karaoke original de Bogotá"),
+         idea=("The gap isn't in the product. It's in the wait.", "La brecha no está en el producto. Está en la espera."),
+         lead=("A rebrand for a karaoke bar that has been open since 2002. We did the research, the strategy and the identity as a team of five. I designed and built the website and the online brand manual.",
+               "El rebranding de un bar de karaoke que existe desde 2002. Hicimos la investigación, la estrategia y la identidad entre cinco. Yo diseñé y construí el sitio web y el manual de marca en línea."),
+         strategy=[
+             (("Research", "Investigación"), ("We interviewed the owner, sent a questionnaire and read the bar's public reviews. People love the place. Their main complaint is going home without having sung.",
+                                              "Entrevistamos al dueño, enviamos un cuestionario y leímos las reseñas públicas del bar. A la gente le encanta el lugar. Su queja principal es irse sin haber cantado.")),
+             (("Audience", "Audiencia"), ("Groups of 4 to 10 and couples over 25 who come to celebrate sitting down: birthdays, farewells, heartbreak.",
+                                          "Grupos de 4 a 10 y parejas mayores de 25 que vienen a celebrar sentados: cumpleaños, despedidas, despecho.")),
+             (("Position", "Posición"), ("Newer bars hand out microphones or rent private booths. Nick has one stage, and the whole bar is the audience and the choir. The line became “Una tarima. Todo el bar.” (One stage. The whole bar.)",
+                                         "Los bares nuevos reparten micrófonos o alquilan cabinas. Nick tiene una sola tarima, y todo el bar es público y coro. De ahí salió la frase “Una tarima. Todo el bar.”")),
+             (("Experience", "Experiencia"), ("If the wait is the problem, the brand has to show it. Each table has a code to request a song, and the request goes straight to the DJ.",
+                                              "Si el problema es la espera, la marca tiene que mostrarla. Cada mesa tiene un código para pedir la canción, y el pedido le llega al DJ.")),
+             (("Identity", "Identidad"), ("We kept the oval people already knew and redrew the name as an autograph, because here anyone can be an artist for a while. The N ends in a microphone.",
+                                          "Conservamos el óvalo que la gente ya conocía y volvimos el nombre un autógrafo, porque aquí cualquiera puede ser artista por un rato. La N termina en un micrófono.")),
+         ],
+         galleries=[
+             dict(title=("Identity on the table", "La identidad en la mesa"), desc=None, kind="row", imgs=["v3/nick-menu-bebidas-0", "v3/nick-menu-bebidas-3", "v3/nick-menu-comida-0", "v3/nick-menu-comida-1"]),
+             dict(title=None, desc=None, kind="row", imgs=["v3/nick-portavasos-0", "v3/nick-redes-grid", "v3/nick-portavasos-1"]),
+             dict(title=("Brand manual", "Manual de marca"), desc=("Research, strategy, voice, identity and uses, in one page the bar can open on a phone.", "Investigación, estrategia, voz, identidad y usos, en una página que el bar puede abrir desde el celular."), kind="row", imgs=["v3/nick-manual-0", "v3/nick-manual-4"], link="https://nick-havana.vercel.app/marca/"),
+             dict(title=("Website", "Sitio web"), desc=("The room is dark, a light turns on over the microphone, and the night starts.", "La sala está a oscuras, se prende una luz sobre el micrófono y empieza la noche."), kind="row", imgs=["v3/nick-0", "v3/nick-5"]),
+             landing("Nick Havana"),
+         ],
+         live="https://nick-havana.vercel.app",
+         media=("trio", ["v3/nick-menu-bebidas-0", "v3/nick-redes-grid", "v3/nick-menu-comida-0"])),
+    dict(slug="band", title="Tracking band", title_es="Banda de seguimiento", bg="#e9e9e9", ink="#111", disc=["3d", "product"], size=12,
+         kind=("Personal project", "Proyecto personal"),
+         line=("A wearable modelled in Blender, four times", "Un wearable modelado en Blender, cuatro veces"),
+         idea=("Four versions, from a strap to a cord.", "Cuatro versiones, de una correa a un cordón."),
+         lead=("A concept for a screenless tracking band. I modelled it in Blender with Python scripts written together with Claude, so every measure is a number I can change and render again.",
+               "Un concepto de banda de seguimiento sin pantalla. La modelé en Blender con scripts de Python escritos junto con Claude, así cada medida es un número que puedo cambiar y volver a renderizar."),
+         galleries=[
+             dict(title=("1. The strap", "1. La correa"), desc=("A 22 mm woven strap, a module 6.5 mm thick and one line of light instead of a screen.", "Una correa tejida de 22 mm, un módulo de 6,5 mm y una línea de luz en vez de pantalla."), kind="row", imgs=["v3/band-detail", "v3/band-side", "v3/band-back"]),
+             dict(title=("2. The abacus", "2. El ábaco"), desc=("Cylinders in graduated sizes on a thin strap. It had character, and it was too much for something you wear every day.", "Cilindros de distintos tamaños sobre una correa delgada. Tenía carácter, y era demasiado para algo de todos los días."), kind="row", imgs=["v3/band-v2", "v3/band-v2-front"]),
+             dict(title=("3. The rod", "3. La vara"), desc=("The same idea with a single cylinder.", "La misma idea con un solo cilindro."), kind="row", imgs=["v3/band-v3-side", "v3/band-v3"]),
+             dict(title=("4. The cord", "4. El cordón"), desc=("A round cord, a straight matte body and a small rod on the side. This is the one I kept.", "Un cordón redondo, un cuerpo recto mate y una varilla pequeña al lado. Esta es la que se quedó."), kind="row", imgs=["v3/band-v4", "v3/band-v4-detail"]),
+         ],
+         media=("bleed", ["v3/band-hero"])),
+    dict(slug="oam", title="Oficina de Asuntos Mágicos", short="OAM", bg="#4b243b", ink="#f0d9a7", disc=["brand", "web"], size=6,
+         kind=CLASS,
+         line=("An office of magic that takes itself seriously", "Una oficina de magia que se toma en serio"),
+         idea=("To preserve isn't to store. It's to share.", "Preservar no significa guardar. Significa compartir."),
+         lead=("A public office for magical traditions, set in the world of Shrek. Another team in class wrote the brand, my team made its brandbook, and I designed and built this website.",
+               "Una entidad pública para las tradiciones mágicas, en el universo de Shrek. Otro equipo de la clase escribió la marca, mi equipo hizo el manual y yo diseñé y construí este sitio."),
+         strategy=[
+             (("Concept", "Concepto"), ("Enchanted bureaucracy: a very serious institution for a kingdom where nothing is quite normal.", "Burocracia encantada: una institución muy seria para un reino donde nada es completamente normal.")),
+             (("Personality", "Personalidad"), ("Mostly jester, part friend. The jokes come from the paperwork, never from making fun of the office.", "Sobre todo bufón, en parte amigo. El humor sale de los trámites, nunca de burlarse de la oficina.")),
+             (("Purpose", "Propósito"), ("No magical tradition should disappear for lack of someone to share it with.", "Que ninguna tradición mágica desaparezca por falta de alguien con quien compartirla.")),
+             (("On the site", "En el sitio"), ("You take a number, go to a window, open drawers and register a tradition. The visitor does the paperwork, so the concept doesn't need explaining.", "Tomas un turno, vas a una ventanilla, abres cajones y registras una tradición. El visitante hace el trámite, así no hay que explicar el concepto.")),
+         ],
+         galleries=[
+             dict(title=None, desc=None, kind="row", imgs=["v3/oam-0", "v3/oam-1"]),
+             dict(title=None, desc=None, kind="row", imgs=["v3/oam-4", "v3/oam-5"]),
+             landing("Oficina de Asuntos Mágicos"),
+         ],
+         live="https://oficina-asuntos-magicos.vercel.app",
+         media=("site", ["v3/oam-0"])),
+    dict(slug="biobricks", title="Biobricks", bg="#ffe15a", ink="#2e3324", disc=["brand", "3d"], size=6,
+         kind=("Class project, team of seven", "Proyecto de clase, equipo de siete"),
+         line=("Bricks made by hand from earth and algae", "Ladrillos de tierra y alga hechos a mano"),
+         idea=("It started as something nobody wanted.", "Empezó como algo que nadie quería."),
+         lead=("ALIS, in Mexico, cleans industrial water with microalgae. What's left over has no use. As a team of seven we turned it into a brick, and then into a brand and a story an architect would care about.",
+               "ALIS, en México, limpia agua industrial con microalgas. Lo que sobra no tiene uso. Entre siete lo convertimos en un ladrillo, y después en una marca y una historia que le importe a un arquitecto."),
+         strategy=[
+             (("What we tried", "Qué probamos"), ("Cement with algae swelled as it dried. In fired clay the algae made no difference. Pressed earth needed no kiln, and the block with the most algae barely cracked.", "El cemento con alga se expandió al secar. En arcilla quemada el alga no hacía diferencia. La tierra prensada no necesitó horno, y el bloque con más alga casi no se agrietó.")),
+             (("Who it's for", "Para quién"), ("Architecture firms working on sustainable projects. They already design with brick, and we give them one with a story.", "Firmas de arquitectura con proyectos sostenibles. Ya diseñan con ladrillo, y nosotros les damos uno con historia.")),
+             (("What we sell", "Qué vendemos"), ("Texture and origin. It goes over a wall that already exists, and no two are the same.", "Textura y origen. Se pega sobre un muro que ya existe, y no hay dos iguales.")),
+         ],
+         galleries=[
+             dict(title=("Three paths, one choice", "Tres caminos, una elección"), desc=None, kind="row", imgs=["v3/bio-caminos"]),
+             dict(title=("From sketch to press", "Del boceto a la prensa"), desc=None, kind="row", imgs=["v3/bio-bocetos", "v3/bio-mano"]),
+             dict(title=("The material", "El material"), desc=None, kind="row", imgs=["v3/bio-textura"]),
+             dict(title=None, desc=None, kind="row", imgs=["v3/bio-fachada", "v3/bio-musgo"]),
+         ],
+         media=("site", ["v3/bio-portada"])),
+    dict(slug="refruto", title="Refruto", bg="#b95638", ink="#fff", disc=["brand", "3d"], size=12,
+         kind=("Class project", "Proyecto de clase"),
+         line=("A tea bag made of fruit peel", "Una bolsa de té hecha de cáscara de fruta"),
+         idea=("The packaging is the food.", "El empaque es el alimento."),
+         lead=("Fruit peel becomes a thin sheet that works as a tea bag. You pour hot water, it gives colour and flavour, and what's left is eaten or composted. I did the research, the material tests, the brand and the business model.",
+               "La cáscara de fruta se vuelve una lámina delgada que sirve de bolsa de té. Echas agua caliente, suelta color y sabor, y lo que queda se come o se composta. Hice la investigación, las pruebas de material, la marca y el modelo de negocio."),
+         strategy=[
+             (("The problem", "El problema"), ("Colombia loses or wastes 6.1 million tonnes of fruit and vegetables a year, according to its planning department. Peel is part of that, with its pectin, fibre and flavour still in it.",
+              "Colombia pierde o desperdicia 6,1 millones de toneladas de frutas y verduras al año, según el DNP. La cáscara es parte de eso, todavía con su pectina, su fibra y su sabor.")),
+             (("The decision", "La decisión"), ("NakedPak already makes edible films from algae. Refruto uses the pectin of the fruit itself, so the wrapper and what it wraps are the same material.",
+              "NakedPak ya hace películas comestibles con algas. Refruto usa la pectina de la misma fruta, así el empaque y lo que envuelve son el mismo material.")),
+             (("What the material said", "Lo que dijo el material"), ("Strawberry and grape dry stiff and crack, so they became a snack or a topping. Blueberry stays flexible and folds, so it became the bag.",
+              "La fresa y la uva se secan rígidas y se craquelan, así que quedaron como snack o topping. El arándano queda flexible y se deja doblar, así que quedó como bolsa.")),
+             (("Who it's for", "Para quién"), ("People who drink tea every day and read labels, and specialty cafés, where the pour is part of what they sell.",
+              "Gente que toma té todos los días y lee etiquetas, y cafés de especialidad, donde servir es parte de lo que venden.")),
+             (("The model", "El modelo"), ("The plan: juice makers and markets give the peel, and income comes from boxes for people and contracts with cafés and hotels.",
+              "El plan: las jugueras y las plazas dan la cáscara, y el ingreso viene de cajas para personas y contratos con cafés y hoteles.")),
+         ],
+         galleries=[
+             dict(title=("From peel to cup", "De la cáscara a la taza"), desc=("Peel is crushed, spread thin and dried until it can be lifted as a sheet.", "La cáscara se tritura, se extiende delgada y se seca hasta que se puede levantar como lámina."), kind="row", imgs=["v3/refruto-sheet", "v3/refruto-dry", "v3/refruto-glass"]),
+             dict(title=("Strawberry and grape", "Fresa y uva"), desc=("Dry, they break into pieces. Useful, but not as a bag.", "Secas se parten en pedazos. Sirven, pero no como bolsa."), kind="row", imgs=["v3/refruto-strawberry", "v3/refruto-grape"]),
+             dict(title=("Three ways to close it", "Tres formas de cerrarla"), desc=("Envelope, cylinder and sphere, first in paper and cardboard.", "Sobre, cilindro y esfera, primero en papel y cartón."), kind="row", imgs=["v3/refruto-forms"]),
+             dict(title=("The brand", "La marca"), desc=("One word and a green dot. The line says: we don't recycle, we change how waste is seen.", "Una palabra y un punto verde. No reciclamos: transformamos la percepción de lo que llamamos desecho."), kind="grid2", imgs=["v3/refruto-logo-a", "v3/refruto-logo-b"]),
+         ],
+         media=("trio", ["v3/refruto-sheet", "v3/refruto-pour", "v3/refruto-glass"])),
+    dict(slug="snipo", bg="#dcdcda", ink="#111", disc=["product", "brand", "web"], size=6,
+         kind=("My product, in development", "Mi producto, en desarrollo"),
+         line=("A video editor for people who talk to the camera", "Un editor de video para quienes le hablan a la cámara"),
+         idea=("Edit the words and the video follows.", "Editas las palabras y el video te sigue."),
+         media=("phones", ["snipo/wf-cuts", "snipo/app2/videos"])),
+    dict(slug="comped", bg="#f95200", ink="#0b0b0c", disc=["product", "brand", "web"], size=6, kind=CONCEPT,
+         line=("Post a story from your table, get a dish on the house", "Publica una historia desde tu mesa y el plato va por la casa"),
+         idea=("The best influencers are already sitting at the table.", "Los mejores influencers ya están sentados a la mesa."),
+         media=("phones", ["comped/c13", "comped/c08"])),
+    dict(slug="kipu", bg="#775ceb", ink="#fff", disc=["product", "brand", "web"], size=12, kind=CONCEPT,
+         line=("A savings app and card for teenagers", "Una app de ahorro y tarjeta para adolescentes"),
+         idea=("A goal before an account.", "Una meta antes que una cuenta."),
+         media=("phones", ["kipu/k06", "kipu/k16", "kipu/k01", "kipu/k11"])),
+    dict(slug="morris", title="Felipe Morris", bg="#262625", ink="#f7f6f2", disc=["web"], size=6, kind=SITEKIND,
+         line=("A writer, his first book and the rivers in it", "Un escritor, su primer libro y los ríos que cuenta"),
+         idea=("The author first, then the book.", "Primero el autor, después el libro."),
+         lead=("The site of a Colombian writer and his first book of river chronicles, in Spanish, English and French. The drawings are by Matador, who illustrated the book.",
+               "El sitio de un escritor colombiano y su primer libro de crónicas de ríos, en español, inglés y francés. Los dibujos son de Matador, que ilustró el libro."),
+         galleries=[
+             dict(title=None, desc=None, kind="row", imgs=["v3/morris-0", "v3/morris-4"]),
+             dict(title=None, desc=None, kind="row", imgs=["v3/morris-2", "v3/morris-5"]),
+             landing("Felipe Morris"),
+         ],
+         live="https://felipe-morris.vercel.app", media=("site", ["v3/morris-0"])),
+    dict(slug="eira", title="Eira Barre", bg="#75614f", ink="#fff", disc=["web"], size=6, kind=SITEKIND,
+         line=("A barre studio in Cali", "Un estudio de barre en Cali"),
+         idea=("Show the studio first. Booking is one tap away.", "Primero se ve el estudio. Reservar queda a un toque."),
+         lead=webs["Eira Barre"]["desc"],
+         galleries=[dict(title=None, desc=None, kind="row", imgs=["v3/eira-0", "v3/eira-1"]), landing("Eira Barre")],
+         live="https://eirabarre.com", media=("site", ["v3/eira-0"])),
+    dict(slug="peek", bg="#ffffff", ink="#0a0a0a", disc=["product", "brand"], size=6, kind=CONCEPT,
+         line=("One photo a day, for close friends", "Una foto al día, para amigos cercanos"),
+         idea=("A calendar, not a feed.", "Un calendario, no un feed."),
+         media=("phones", ["peek/p14", "peek/p11"])),
+    dict(slug="glubuddy", bg="#0d46f1", ink="#fff", disc=["product"], size=6, kind=CLASS,
+         line=("Glucose tracking for young people with diabetes", "Seguimiento de glucosa para jóvenes con diabetes"),
+         idea=("A companion that shows how your glucose is doing.", "Un compañero que muestra cómo va tu glucosa."),
+         media=("phones", ["glubuddy-home", "glubuddy-logros"])),
+    dict(slug="film", title="San Francisco, one roll", title_es="San Francisco, un rollo", bg="#aebac2", ink="#0e0e0e", disc=["photo"], size=12,
+         kind=("Photography", "Fotografía"),
+         line=("35 mm film, one trip", "Película de 35 mm, un viaje"),
+         idea=("You understand a trip later, when the roll comes back.", "Un viaje se entiende después, cuando vuelve el rollo."),
+         lead=("The first days were all fog and we barely saw the bridge. On the last day the sky opened. I found out what I had when the film was developed.",
+               "Los primeros días fueron pura niebla y casi no vimos el puente. El último día se abrió el cielo. Supe qué tenía cuando revelaron el rollo."),
+         galleries=[
+             dict(title=None, desc=None, kind="row", imgs=["v3/film-09", "v3/film-10"], note=("fog.", "niebla.")),
+             dict(title=None, desc=None, kind="row", imgs=["v3/film-14", "v3/film-08"], note=("home, sort of.", "casa, más o menos.")),
+             dict(title=None, desc=None, kind="row", imgs=["v3/film-24"], note=("then, sun.", "y luego, sol.")),
+         ],
+         media=("bleed", ["v3/film-24"])),
+]
+for p in SITE:
+    if p["slug"] in old:
+        for k in ("title", "lead", "meta", "problem", "decisions", "galleries", "live"):
+            if k in old[p["slug"]]:
+                p.setdefault(k, old[p["slug"]][k])
+
+# The moving shelf on the first screen: (image, project, css kind)
+SHELF = [("kipu/k01", "kipu", "phone"), ("v3/nick-0", "nick", "wide"), ("v3/band-v4", "band", "wide"), ("comped/c13", "comped", "phone"), ("v3/refruto-pour", "refruto", "tall"),
+         ("v3/film-24", "film", "photo"), ("v3/oam-0", "oam", "wide"), ("croudy/v3/reporte", "croudy", "phone"), ("v3/bio-portada", "biobricks", "wide"),
+         ("peek/p14", "peek", "phone"), ("v3/morris-4", "morris", "wide"), ("snipo/wf-cuts", "snipo", "phone")]
+
+
+# ---------------------------------------------------------------- helpers
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def t(tag, pair, cls="", extra=""):
+    c = f' class="{cls}"' if cls else ""
+    return f'<{tag}{c}{extra} data-es="{esc(pair[1])}">{esc(pair[0])}</{tag}>'
+
+
+def img(path, cls="", eager=False, alt=""):
+    for ext in (".webp", ".png"):
+        f = ROOT / "assets" / (path + ext)
+        if f.exists():
+            w, h = Image.open(f).size
+            cls = " ".join(filter(None, [cls, "tall" if w / h < .85 else ""]))
+            c = f' class="{cls}"' if cls else ""
+            load = ' fetchpriority="high"' if eager else ' loading="lazy" decoding="async"'
+            return f'<img{c} src="assets/{path}{ext}" width="{w}" height="{h}" alt="{esc(alt)}"{load} style="--r:{w / h:.4f}">'
+    raise FileNotFoundError(path)
+
+
+def names(p):
+    return (p["title"], p.get("title_es", p["title"]))
+
+
+EYE = '''<svg class="eye" viewBox="0 0 56.4 46.5" aria-hidden="true"><g fill="currentColor"><path d="M56.3946 19.9946C56.3946 31.0374 43.7703 10.1933 28.1973 10.1933C12.6244 10.1933 0 31.0374 0 19.9946C0 8.95191 12.6244 0 28.1973 0C43.7703 0 56.3946 8.95191 56.3946 19.9946Z"/><path d="M0 26.448C0 15.4052 12.6244 36.2493 28.1973 36.2493C43.7703 36.2493 56.3946 15.4052 56.3946 26.448C56.3946 37.4907 43.7703 46.4426 28.1973 46.4426C12.6244 46.4426 0 37.4907 0 26.448Z"/><ellipse class="eye__pupil" cx="28.1973" cy="23.2" rx="10.9656" ry="8.29333"/></g></svg>'''
+
+
+def media(p, eager=False):
+    kind, imgs = p["media"]
+    inner = "".join(img(i, eager=eager) for i in imgs)
+    return f'<div class="media media--{kind}" aria-hidden="true">{inner}</div>'
+
+
+def panel(p):
+    n = names(p)
+    return (f'<a class="panel panel--{p["size"]}" href="work-{p["slug"]}.html" data-disc="{" ".join(p["disc"])}" '
+            f'style="--bg:{p["bg"]};--ink:{p["ink"]};view-transition-name:p-{p["slug"]}">'
+            f'<span class="panel__text">{t("strong", n, "panel__name")}{t("span", p["line"], "panel__line")}{t("span", p["kind"], "panel__kind")}</span>'
+            f'{media(p)}</a>')
+
+
+def page(title, desc, body, og, cls=""):
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{URL}/{og}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="{cls}">
+<a class="skip" href="#main" data-es="Ir al contenido">Skip to content</a>
+<header class="nav">
+<a class="nav__logo" href="index.html" aria-label="Felipe Ceballos">{EYE}<span>Felipe Ceballos</span></a>
+<nav aria-label="Main">{t("a", ("Work", "Trabajo"), extra=' href="index.html#work"')}{t("a", ("About", "Sobre mí"), extra=' href="index.html#about"')}{t("a", ("Contact", "Contacto"), extra=' href="#contact"')}
+<button class="nav__lang" type="button" aria-label="Cambiar a español">ES</button></nav>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="foot" id="contact">
+{t("h2", ("Let's talk.", "Hablemos."), "foot__title")}
+<a class="foot__mail" href="mailto:{MAIL}">{MAIL}</a>
+<ul class="foot__links"><li><a href="https://www.linkedin.com/in/felipe-ceballos-6415481a9/">LinkedIn</a></li><li><a href="https://github.com/pipeceballos17-sketch">GitHub</a></li><li><a href="https://www.instagram.com/buildwith.felo/">Instagram</a></li><li><a href="https://wa.me/573227484159">WhatsApp</a></li><li class="foot__place">Bogotá, Colombia</li></ul>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
+'''
+
+
+# ---------------------------------------------------------------- home
+def home():
+    by = {p["slug"]: p for p in SITE}
+    items = "".join(f'<a class="shelf__item shelf__item--{k}" href="work-{s}.html" aria-label="{esc(by[s]["title"])}">{img(i, eager=True)}</a>' for i, s, k in SHELF)
+    filters = "".join(t("button", v, extra=f' type="button" data-filter="{k}" aria-pressed="false"') for k, v in DISC.items())
+    tools = [
+        (("Design", "Diseño"), "Figma, Blender"),
+        (("Code", "Código"), "Claude Code, Next.js, Expo, Supabase"),
+        (("Image and video", "Imagen y video"), "Higgsfield, HyperFrames"),
+    ]
+    rows = "".join(f'<div>{t("dt", a)}<dd>{b}</dd></div>' for a, b in tools)
+    body = f'''<section class="hero">
+<div class="hero__text">
+{t("h1", ("I design brands and digital products, and I build them.", "Diseño marcas y productos digitales, y los construyo."))}
+</div>
+<div class="shelf" id="shelf"><div class="shelf__track">{items}</div></div>
+</section>
+<section class="work" id="work">
+<div class="work__head">{t("h2", ("Work", "Trabajo"))}
+<div class="filters" role="group" aria-label="Filter">{t("button", ("All", "Todo"), extra=' type="button" data-filter="all" aria-pressed="true"')}{filters}</div></div>
+<div class="grid" id="grid">{"".join(panel(p) for p in SITE)}</div>
+</section>
+<section class="about" id="about">
+<figure class="about__photo">{img("v3/film-27", alt="Felipe Ceballos in San Francisco")}</figure>
+<div class="about__text">
+{t("h2", ("I'm a designer from Bogotá.", "Soy diseñador, de Bogotá."))}
+{t("p", ("I work on strategy, brand, product and web, and I write the code for most of what I design. When a project needs an object or an image, I open Blender or pick up a camera.", "Trabajo en estrategia, marca, producto y web, y escribo el código de casi todo lo que diseño. Cuando un proyecto necesita un objeto o una imagen, abro Blender o saco la cámara."))}
+{t("p", ("I founded Croudy, where brands pay creators for short videos, and I'm building Snipo, a video editor. I also worked as a junior developer at 30X, Andrés Bilbao's company.", "Fundé Croudy, donde las marcas les pagan a creadores por videos cortos, y estoy construyendo Snipo, un editor de video. También trabajé como desarrollador junior en 30X, la empresa de Andrés Bilbao."))}
+{t("p", ("I use AI every day. It writes code with me, moves a model in Blender and makes test footage. I decide what stays.", "Uso IA todos los días. Escribe código conmigo, mueve un modelo en Blender y hace videos de prueba. Yo decido qué se queda."))}
+<dl class="tools">{rows}</dl>
+</div>
+</section>'''
+    return page("Felipe Ceballos, designer", "Brands, digital products, websites, 3D and photography by Felipe Ceballos, a designer in Bogotá.", body, "assets/og.jpg", "home")
+
+
+# ---------------------------------------------------------------- cases
+def gallery(g):
+    out = ['<section class="gal">']
+    if g.get("title") or g.get("desc"):
+        out.append('<div class="gal__head">')
+        if g.get("title"):
+            out.append(t("h2", g["title"]))
+        if g.get("desc"):
+            out.append(t("p", g["desc"]))
+        out.append("</div>")
+    k = g["kind"]
+    if k == "phones":
+        out.append(f'<div class="phones" style="--n:{max(4, len(g["imgs"]))}">' + "".join(img(i) for i in g["imgs"]) + "</div>")
+    elif k == "glubuddy":
+        figs = json.loads((ROOT / "tools/glubuddy.json").read_text(encoding="utf8"))
+        out.append('<div class="phones phones--cap" style="--n:5">' + "".join(f'<figure>{img(f["img"], alt=f["t"][0])}<figcaption>{t("strong", f["t"])}{t("span", f["d"])}</figcaption></figure>' for f in figs) + "</div>")
+    elif k in ("row", "wide", "grid2"):
+        imgs = g["imgs"]
+        step = 2 if k == "grid2" else len(imgs)
+        for a in range(0, len(imgs), step):
+            out.append('<div class="row">' + "".join(img(i) for i in imgs[a:a + step]) + "</div>")
+    elif k == "landing":
+        d, m = g["imgs"]
+        out.append(f'<div class="land"><div class="land__d" tabindex="0" role="region" aria-label="Desktop page">{img(d)}</div><div class="land__m" tabindex="0" role="region" aria-label="Mobile page">{img(m)}</div></div>')
+    if g.get("note"):
+        out.append(t("p", g["note"], "note"))
+    if g.get("link"):
+        out.append(f'<a class="go" href="{g["link"]}">{esc(g["link"].split("//")[1].rstrip("/"))}</a>')
+    out.append("</section>")
+    return "".join(out)
+
+
+def case(p, nxt):
+    n = names(p)
+    b = [f'<header class="top" style="--bg:{p["bg"]};--ink:{p["ink"]};view-transition-name:p-{p["slug"]}">',
+         f'<div class="top__text">{t("h1", n)}<div class="top__side">{t("p", p["lead"], "top__lead")}{t("p", p["kind"], "top__kind")}']
+    if p.get("live"):
+        b.append(f'<a class="go" href="{p["live"]}">{esc(p["live"].split("//")[1])}</a>')
+    b.append(f'</div></div>{media(p, True)}</header>')
+    if p.get("meta"):
+        b.append('<dl class="facts">' + "".join(f'<div>{t("dt", a)}{t("dd", v)}</div>' for a, v in p["meta"]) + "</dl>")
+    b.append(f'<section class="idea">{t("p", p["idea"])}</section>')
+    rows = list(p.get("strategy", []))
+    if p.get("problem"):
+        rows.append((("The problem", "El problema"), p["problem"]))
+    rows += p.get("decisions") or []
+    if rows:
+        b.append('<dl class="why">' + "".join(f'<div>{t("dt", a)}{t("dd", v)}</div>' for a, v in rows) + "</dl>")
+    b += [gallery(g) for g in p["galleries"]]
+    nn = names(nxt)
+    b.append(f'<a class="next" href="work-{nxt["slug"]}.html" style="--bg:{nxt["bg"]};--ink:{nxt["ink"]}">{t("span", ("Next", "Siguiente"))}{t("strong", nn)}</a>')
+    og = f'assets/og.jpg'
+    return page(f"{n[0]}, Felipe Ceballos", p["lead"][0][:155], "\n".join(b), og, "case")
+
+
+if __name__ == "__main__":
+    (ROOT / "index.html").write_text(home(), encoding="utf8")
+    for i, p in enumerate(SITE):
+        (ROOT / f"work-{p['slug']}.html").write_text(case(p, SITE[(i + 1) % len(SITE)]), encoding="utf8")
+    for f in ("work.html", "work-webs.html"):  # old addresses
+        (ROOT / f).write_text('<!doctype html><meta charset="utf-8"><title>Felipe Ceballos</title><meta http-equiv="refresh" content="0;url=index.html#work"><a href="index.html#work">Work</a>\n', encoding="utf8")
+    print(len(SITE), "projects")

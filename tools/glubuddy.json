@@ -1,0 +1,167 @@
+[
+ {
+  "img": "glubuddy-login",
+  "t": [
+   "Login",
+   "Inicio de sesión"
+  ],
+  "d": [
+   "A friendly welcome back, with the Buddy waiting for you.",
+   "Una bienvenida cercana, con el Buddy esperándote."
+  ]
+ },
+ {
+  "img": "glubuddy-onboarding-tipo",
+  "t": [
+   "Diabetes type",
+   "Tipo de diabetes"
+  ],
+  "d": [
+   "First onboarding step: personalizes the health panel and the Buddy.",
+   "Primer paso del onboarding: personaliza tu panel de salud y tu Buddy."
+  ]
+ },
+ {
+  "img": "glubuddy-onboarding-medidor",
+  "t": [
+   "Connect your meter",
+   "Conecta tu medidor"
+  ],
+  "d": [
+   "Pairs the glucose sensor in three steps, or lets you log manually.",
+   "Vincula el sensor de glucosa en tres pasos, o permite el registro manual."
+  ]
+ },
+ {
+  "img": "glubuddy-onboarding-buddy",
+  "t": [
+   "Meet your Buddy",
+   "Conoce a tu Buddy"
+  ],
+  "d": [
+   "Introduces the avatar that reflects your glucose and can be customized later.",
+   "Presenta al avatar que refleja tu glucosa y que podrás personalizar después."
+  ]
+ },
+ {
+  "img": "glubuddy-onboarding-rango",
+  "t": [
+   "Ideal range",
+   "Rango ideal"
+  ],
+  "d": [
+   "Sets the glucose range for alerts and asks for notification, calendar and health permissions.",
+   "Define el rango de glucosa para las alertas y pide permisos de notificaciones, calendario y salud."
+  ]
+ },
+ {
+  "img": "glubuddy-home",
+  "t": [
+   "Home",
+   "Inicio"
+  ],
+  "d": [
+   "The avatar and the current reading at a glance, plus last meal, time in range and insulin.",
+   "El avatar y la lectura actual de un vistazo, con última comida, tiempo en rango e insulina."
+  ]
+ },
+ {
+  "img": "glubuddy-analiticas",
+  "t": [
+   "Readings",
+   "Lecturas"
+  ],
+  "d": [
+   "Real-time sensor data with a 3-hour trend and prediction.",
+   "Datos del sensor en tiempo real con tendencia y predicción de 3 horas."
+  ]
+ },
+ {
+  "img": "glubuddy-historial",
+  "t": [
+   "History",
+   "Historial"
+  ],
+  "d": [
+   "A daily timeline of readings, meals, insulin and alerts, exportable as PDF.",
+   "Línea de tiempo diaria de lecturas, comidas, insulina y alertas, exportable en PDF."
+  ]
+ },
+ {
+  "img": "glubuddy-plan",
+  "t": [
+   "Wellness plan",
+   "Plan de bienestar"
+  ],
+  "d": [
+   "Daily tasks to check off, with tips from the Buddy.",
+   "Tareas diarias para marcar, con tips del Buddy."
+  ]
+ },
+ {
+  "img": "glubuddy-calendario",
+  "t": [
+   "Calendar",
+   "Calendario"
+  ],
+  "d": [
+   "Medical appointments and reminders in one monthly view.",
+   "Citas médicas y recordatorios en una vista mensual."
+  ]
+ },
+ {
+  "img": "glubuddy-perfil",
+  "t": [
+   "Profile",
+   "Perfil"
+  ],
+  "d": [
+   "Level, streak and time in range, with shortcuts to wardrobe, achievements and supplies.",
+   "Nivel, racha y tiempo en rango, con accesos al vestidor, logros e insumos."
+  ]
+ },
+ {
+  "img": "glubuddy-vestidor",
+  "t": [
+   "Wardrobe",
+   "Vestidor"
+  ],
+  "d": [
+   "Unlock and equip accessories to customize your avatar.",
+   "Desbloquea y equipa accesorios para personalizar tu avatar."
+  ]
+ },
+ {
+  "img": "glubuddy-logros",
+  "t": [
+   "Achievements",
+   "Logros"
+  ],
+  "d": [
+   "Streaks, badges and XP that reward consistent care.",
+   "Rachas, insignias y XP que premian el autocuidado constante."
+  ]
+ },
+ {
+  "img": "glubuddy-insumos",
+  "t": [
+   "Supplies",
+   "Insumos"
+  ],
+  "d": [
+   "Alerts when test strips or insulin are running low.",
+   "Alertas cuando las tiras reactivas o la insulina se están acabando."
+  ]
+ },
+ {
+  "img": "glubuddy-pedir-insumos",
+  "t": [
+   "Request supplies",
+   "Pedir insumos"
+  ],
+  "d": [
+   "Review stock, set quantities and request them from the health insurer (EPS).",
+   "Revisa existencias, elige cantidades y solicítalas a la EPS."
+  ]
+ }
+]
