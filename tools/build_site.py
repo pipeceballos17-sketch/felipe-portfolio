@@ -170,10 +170,10 @@ SITE = [
               "El plan: las jugueras y las plazas dan la cáscara, y el ingreso viene de cajas para personas y contratos con cafés y hoteles.")),
          ],
          galleries=[
-             dict(title=("From peel to cup", "De la cáscara a la taza"), desc=("Peel is crushed, spread thin and dried until it can be lifted as a sheet.", "La cáscara se tritura, se extiende delgada y se seca hasta que se puede levantar como lámina."), kind="row", imgs=["v3/refruto-sheet", "v3/refruto-dry", "v3/refruto-glass"]),
+             dict(title=("Kitchen tests", "Pruebas en la cocina"), desc=("Peel is crushed, spread thin and dried until it can be lifted as a sheet.", "La cáscara se tritura, se extiende delgada y se seca hasta que se puede levantar como lámina."), kind="row", imgs=["v3/refruto-table", "v3/refruto-sheet"]),
              dict(title=("Strawberry and grape", "Fresa y uva"), desc=("Dry, they break into pieces. Useful, but not as a bag.", "Secas se parten en pedazos. Sirven, pero no como bolsa."), kind="row", imgs=["v3/refruto-strawberry", "v3/refruto-grape"]),
-             dict(title=("Three ways to close it", "Tres formas de cerrarla"), desc=("Envelope, cylinder and sphere, first in paper and cardboard.", "Sobre, cilindro y esfera, primero en papel y cartón."), kind="row", imgs=["v3/refruto-forms"]),
-             dict(title=("The brand", "La marca"), desc=("One word and a green dot. The line says: we don't recycle, we change how waste is seen.", "Una palabra y un punto verde. No reciclamos: transformamos la percepción de lo que llamamos desecho."), kind="grid2", imgs=["v3/refruto-logo-a", "v3/refruto-logo-b"]),
+             dict(title=("The pour", "El servido"), desc=("The sheet sits on the glass with the dried flowers inside. Hot water goes through it and takes the colour.", "La lámina va sobre el vaso con las flores secas adentro. El agua caliente la atraviesa y toma el color."), kind="row", imgs=["v3/refruto-dry", "v3/refruto-kettle", "v3/refruto-glass"]),
+             dict(title=("From the presentations", "De las presentaciones"), desc=("The proof that it works, the system around it, three ways to close it, and the brand: one word and a green dot. Slides are in Spanish.", "La prueba de que funciona, el sistema alrededor, tres formas de cerrarla y la marca: una palabra y un punto verde."), kind="grid2", imgs=["v3/refruto-slide-viable", "v3/refruto-slide-system", "v3/refruto-slide-shapes", "v3/refruto-logo-a"]),
          ],
          media=("trio", ["v3/refruto-sheet", "v3/refruto-pour", "v3/refruto-glass"])),
     dict(slug="snipo", bg="#dcdcda", ink="#111", disc=["product", "brand", "web"], size=6,
@@ -255,7 +255,7 @@ for p in SITE:
                 p.setdefault(k, old[p["slug"]][k])
 
 # The moving shelf on the first screen: (image, project, css kind)
-SHELF = [("kipu/k01", "kipu", "phone"), ("v3/nick-0", "nick", "wide"), ("v3/band-v4", "band", "wide"), ("comped/c13", "comped", "phone"), ("v3/refruto-pour", "refruto", "tall"),
+SHELF = [("kipu/k01", "kipu", "phone"), ("v3/nick-0", "nick", "wide"), ("v3/band-v4", "band", "wide"), ("comped/c01", "comped", "phone"), ("v3/refruto-glass", "refruto", "tall"),
          ("v3/film-24", "film", "photo"), ("v3/oam-0", "oam", "wide"), ("croudy/v3/reporte", "croudy", "phone"), ("v3/bio-portada", "biobricks", "wide"),
          ("peek/p14", "peek", "phone"), ("v3/gota-foto", "gotafria", "tall"), ("v3/morris-4", "morris", "wide"), ("snipo/wf-cuts", "snipo", "phone")]
 
@@ -293,7 +293,7 @@ def iphone(path, eager=False, alt="", scroll=False):
     f = next(ROOT / "assets" / (path + e) for e in (".webp", ".png") if (ROOT / "assets" / (path + e)).exists())
     im = Image.open(f).convert("RGB")
     w, h = im.size
-    bare = scroll or "/app2/" in path or "/glu-" in path or "nick-menu" in path
+    bare = scroll or "/app2/" in path or "/glu-" in path or "nick-menu" in path or path.endswith("-phone")
     style, cls = "", "iphone"
     if bare:
         r, g, b = im.getpixel((w // 2, 3))
@@ -315,12 +315,27 @@ ARROW = '<svg class="arrow" viewBox="0 0 120 74"><path d="M4 9c38-7 74-5 77 5 3 
 # drawn over the About photo (same 1200x811 frame): the arrow points at Felipe
 DOODLE = '<svg class="doodle" viewBox="0 0 1200 811" aria-hidden="true"><text x="846" y="222" transform="rotate(-8 846 222)">Feli</text><path pathLength="1" d="M944 252C912 306 872 346 812 378"/><path pathLength="1" d="M822 338C818 354 812 368 800 384C820 386 838 390 856 398"/></svg>'
 
+PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>'
+CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+
+# the short film: a silent loop over the first screen, full size and with sound when opened
+FILM = (f'<button class="film" type="button" aria-haspopup="dialog" aria-label="Watch my work in 21 seconds">'
+        f'<video muted loop playsinline preload="none" poster="assets/film/poster.jpg" data-src="assets/film/loop.mp4" width="640" height="360" tabindex="-1" aria-hidden="true"></video>'
+        f'<span class="film__cta">{PLAY}{t("span", ("Watch with sound", "Ver con sonido"))}</span></button>')
+FILM_BOX = (f'<dialog class="cine" id="cine" aria-label="Felipe Ceballos, short film"><button class="cine__x" type="button" aria-label="Close">{CLOSE}</button>'
+            f'<video controls playsinline preload="none" poster="assets/film/poster.jpg" src="assets/film/film.mp4" width="1920" height="1080"></video></dialog>')
+
 EYE = '''<svg class="eye" viewBox="0 0 56.4 46.5" aria-hidden="true"><g fill="currentColor"><path d="M56.3946 19.9946C56.3946 31.0374 43.7703 10.1933 28.1973 10.1933C12.6244 10.1933 0 31.0374 0 19.9946C0 8.95191 12.6244 0 28.1973 0C43.7703 0 56.3946 8.95191 56.3946 19.9946Z"/><path d="M0 26.448C0 15.4052 12.6244 36.2493 28.1973 36.2493C43.7703 36.2493 56.3946 15.4052 56.3946 26.448C56.3946 37.4907 43.7703 46.4426 28.1973 46.4426C12.6244 46.4426 0 37.4907 0 26.448Z"/><ellipse class="eye__pupil" cx="28.1973" cy="23.2" rx="10.9656" ry="8.29333"/></g></svg>'''
 
 
 def media(p, eager=False):
     kind, imgs = p["media"]
     inner = "".join((iphone if kind == "phones" or "nick-menu" in i else img)(i, eager=eager) for i in imgs)
+    # on a phone, a website is shown as its phone version when there is one
+    small = f'v3/{p["slug"]}-phone'
+    if kind == "site" and (ROOT / "assets" / (small + ".webp")).exists():
+        kind += " media--swap"
+        inner += iphone(small, eager=eager)
     return f'<div class="media media--{kind}" aria-hidden="true">{inner}</div>'
 
 
@@ -354,7 +369,7 @@ def page(title, desc, body, og, cls=""):
 <a class="skip" href="#main" data-es="Ir al contenido">Skip to content</a>
 <header class="nav" id="nav">
 <a class="nav__logo" href="index.html" aria-label="Felipe Ceballos">{EYE}<span>Felipe Ceballos</span></a>
-<nav aria-label="Main">{t("a", ("Work", "Trabajo"), extra=' href="index.html#work"')}<a href="factory/index.html">Factory</a>{t("a", ("About", "Sobre mí"), "nav__about", ' href="index.html#about"')}{t("a", ("Let's talk", "Hablemos"), "nav__talk", ' href="#contact"')}
+<nav aria-label="Main">{t("a", ("Work", "Trabajo"), "nav__work", ' href="index.html#work"')}<a href="factory/index.html">Factory</a>{t("a", ("About", "Sobre mí"), "nav__about", ' href="index.html#about"')}{t("a", ("Let's talk", "Hablemos"), "nav__talk", ' href="#contact"')}
 <button class="nav__lang" type="button" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main id="main">
@@ -379,17 +394,25 @@ def home():
     by = {p["slug"]: p for p in SITE}
     items = "".join(f'<a class="shelf__item shelf__item--{k}" href="work-{s}.html" aria-label="{esc(by[s]["title"])}">{(iphone if k == "phone" else img)(i, eager=True)}</a>' for i, s, k in SHELF)
     filters = "".join(t("button", v, extra=f' type="button" data-filter="{k}" aria-pressed="false"') for k, v in DISC.items())
-    tools = [
-        (("Design", "Diseño"), "Figma, Blender"),
-        (("Code", "Código"), "Claude Code, Next.js, Expo, Supabase"),
-        (("Image and video", "Imagen y video"), "Higgsfield, HyperFrames"),
+    skills = [
+        (("Product design", "Diseño de producto"), [("Figma",) * 2, ("Prototyping", "Prototipado"), ("Design systems", "Sistemas de diseño")]),
+        (("Branding", "Branding"), [("Visual identity", "Identidad visual"), ("Brand strategy", "Estrategia de marca"), ("Art direction", "Dirección de arte")]),
+        (("Build", "Construcción"), [("AI-assisted dev", "Desarrollo asistido con IA"), ("HTML / CSS / JS",) * 2, ("Rapid prototyping", "Prototipado rápido")]),
+        (("Data and automation", "Datos y automatización"), [("Dashboards",) * 2, ("Analytics", "Analítica"), ("AI agents", "Agentes de IA")]),
     ]
-    rows = "".join(f'<div>{t("dt", a)}<dd>{b}</dd></div>' for a, b in tools)
+    cols = "".join(f'<div>{t("h3", a)}<ul>{"".join(t("li", x) for x in v)}</ul></div>' for a, v in skills)
+    jobs = [
+        ("Croudy", ("I founded it. Brands pay creators for short videos.", "La fundé. Las marcas les pagan a creadores por videos cortos.")),
+        ("Snipo", ("I'm building it. A video editor for people who talk to the camera.", "La estoy construyendo. Un editor de video para gente que le habla a la cámara.")),
+        ("30X", ("Junior developer at Andrés Bilbao's company.", "Desarrollador junior en la compañía de Andrés Bilbao.")),
+    ]
+    rows = "".join(f'<div><dt>{a}</dt>{t("dd", b)}</div>' for a, b in jobs)
     body = f'''<section class="hero">
 <div class="hero__text">
 <h1>{t("span", ("Hi!", "¡Hola!"), "hand")} {t("span", ("I design brands and digital products, and I build them.", "Diseño marcas y productos digitales, y los construyo."))}</h1>
 <p class="scribble scribble--drag" aria-hidden="true">{t("span", ("drag it", "arrástralo"))}{ARROW}</p>
 </div>
+{FILM}
 <div class="shelf" id="shelf"><div class="shelf__track">{items}</div></div>
 </section>
 <section class="work" id="work">
@@ -400,13 +423,14 @@ def home():
 <section class="about" id="about">
 <figure class="about__photo">{img("v3/film-27", alt="Felipe Ceballos in San Francisco")}{DOODLE}</figure>
 <div class="about__text">
-{t("h2", ("I'm a designer from Bogotá.", "Soy diseñador, de Bogotá."))}
-{t("p", ("I work on strategy, brand, product and web, and I write the code for most of what I design. When a project needs an object or an image, I open Blender or pick up a camera.", "Trabajo en estrategia, marca, producto y web, y escribo el código de casi todo lo que diseño. Cuando un proyecto necesita un objeto o una imagen, abro Blender o saco la cámara."))}
-{t("p", ("I founded Croudy, where brands pay creators for short videos, and I'm building Snipo, a video editor. I also worked as a junior developer at 30X, Andrés Bilbao's company.", "Fundé Croudy, donde las marcas les pagan a creadores por videos cortos, y estoy construyendo Snipo, un editor de video. También trabajé como desarrollador junior en 30X, la empresa de Andrés Bilbao."))}
-{t("p", ("I use AI every day. It writes code with me, moves a model in Blender and makes test footage. I decide what stays.", "Uso IA todos los días. Escribe código conmigo, mueve un modelo en Blender y hace videos de prueba. Yo decido qué se queda."))}
-<dl class="tools">{rows}</dl>
+{t("h2", ("Designed, built and measured.", "Diseñado, construido y medido."))}
+{t("p", ("I'm Felipe, a product designer based in Bogotá, Colombia. I like owning the whole loop, from the first sketch in Figma to the shipped interface, and then back into the data to see if it actually worked.", "Soy Felipe, diseñador de producto desde Bogotá, Colombia. Me gusta encargarme de todo el ciclo, desde el primer boceto en Figma hasta la interfaz ya en producción, y después volver a los datos para ver si realmente funcionó."), "about__lead")}
+{t("p", ("AI is part of how I work, not just what I design. I use it to move faster from idea to working product, prototyping, building and automating the parts that used to take days, so I can spend more time on the decisions that actually need a human.", "La IA es parte de cómo trabajo, no solo de lo que diseño. La uso para pasar más rápido de la idea al producto funcionando, prototipando, construyendo y automatizando lo que antes tomaba días, así puedo dedicar más tiempo a las decisiones que sí necesitan un humano."))}
+<dl class="jobs">{rows}</dl>
 </div>
-</section>'''
+<div class="skills">{cols}</div>
+</section>
+{FILM_BOX}'''
     return page("Felipe Ceballos, designer", "Brands, digital products, websites, 3D and photography by Felipe Ceballos, a designer in Bogotá.", body, "assets/og.jpg", "home")
 
 

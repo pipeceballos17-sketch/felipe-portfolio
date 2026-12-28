@@ -38,6 +38,39 @@
     io.observe(doodle.parentElement);
   }
 
+  /* ---------- Film: silent loop over the first screen, opens full size with sound ---------- */
+  const film = document.querySelector(".film");
+  const cine = document.getElementById("cine");
+  if (film && cine) {
+    const loop = film.querySelector("video");
+    const full = cine.querySelector("video");
+    const light = navigator.connection && navigator.connection.saveData;
+    let near = false;
+    const play = () => {
+      if (calm || light || cine.open) return;
+      if (!loop.src) loop.src = loop.dataset.src;
+      loop.play().catch(() => {});
+    };
+    new IntersectionObserver((e) => {
+      near = e[0].isIntersecting;
+      if (near) play(); else loop.pause();
+    }).observe(film);
+    film.addEventListener("click", () => {
+      loop.pause();
+      cine.showModal();
+      root.style.overflow = "hidden";
+      full.currentTime = 0;
+      full.play().catch(() => {});
+    });
+    cine.addEventListener("click", (e) => { if (e.target !== full) cine.close(); });
+    full.addEventListener("ended", () => { if (!document.fullscreenElement) cine.close(); });
+    cine.addEventListener("close", () => {
+      full.pause();
+      root.style.overflow = "";
+      if (near) play();
+    });
+  }
+
   /* ---------- Shelf: drifts slowly, can be dragged, stops under the cursor ---------- */
   const shelf = document.getElementById("shelf");
   if (shelf) {
