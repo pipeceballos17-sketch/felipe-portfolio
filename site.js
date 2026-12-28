@@ -27,6 +27,17 @@
   addEventListener("scroll", pill, { passive: true });
   pill();
 
+  /* ---------- About photo: the note writes itself when the photo is in view ---------- */
+  const doodle = document.querySelector(".doodle");
+  if (doodle) {
+    const io = new IntersectionObserver((e) => {
+      if (!e[0].isIntersecting) return;
+      doodle.classList.add("is-in");
+      io.disconnect();
+    }, { threshold: 0.45 });
+    io.observe(doodle.parentElement);
+  }
+
   /* ---------- Shelf: drifts slowly, can be dragged, stops under the cursor ---------- */
   const shelf = document.getElementById("shelf");
   if (shelf) {

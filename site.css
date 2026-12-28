@@ -108,7 +108,18 @@ p,dd{text-wrap:pretty}
 /* about */
 .about{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);padding:clamp(90px,13vw,200px) var(--pad) 0;align-items:start}
 .about__photo{grid-column:1/8}
+.about__photo{position:relative}
 .about__photo img{width:100%;border-radius:var(--rad)}
+.doodle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#fff}
+.doodle text{font:400 176px "Just Me Again",cursive;fill:currentColor;stroke:currentColor;stroke-width:4;stroke-linejoin:round}
+.doodle path{fill:none;stroke:currentColor;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){
+.doodle text{clip-path:inset(-20% 100% -20% 0);transition:clip-path .5s .25s ease-out}
+.doodle path{stroke-dasharray:1 1.3;stroke-dashoffset:1.1;transition:stroke-dashoffset .3s .75s ease-in-out}
+.doodle path+path{transition:stroke-dashoffset .3s 1.1s ease-out}
+.doodle.is-in text{clip-path:inset(-20% -10% -20% 0)}
+.doodle.is-in path{stroke-dashoffset:0}
+}
 .about__text{grid-column:8/13;padding-left:clamp(0px,2.4vw,40px)}
 .about h2{font-size:clamp(36px,4vw,66px);margin-bottom:.6em}
 .about p{max-width:34em;margin-bottom:1em}
