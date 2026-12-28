@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elastic type</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#efeeec;color:#111;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+body{background:#e4371b;color:#111}
+main{position:fixed;inset:0;display:flex;flex-direction:column;cursor:ew-resize;touch-action:pan-y}
+p{margin:0;flex:1 1 0;display:flex;min-height:0;overflow:hidden}
+span{flex:1 1 0;min-width:0;position:relative}
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+</style>
+
+<main tabindex="0" role="img" aria-label="Make room for it"></main>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+// Each letter is an SVG that stretches to its box, so the box is the only thing that has to move.
+const LINES = ["MAKE", "ROOM", "FOR IT"], main = document.querySelector("main"), rows = [];
+const pen = document.createElement("canvas").getContext("2d");
+function build() {
+  pen.font = '700 200px "Special Gothic", Arial, sans-serif';
+  for (const line of LINES) {
+    const p = main.appendChild(document.createElement("p")), cells = [];
+    for (const ch of line) {
+      const el = p.appendChild(document.createElement("span")), m = pen.measureText(ch), l = m.actualBoundingBoxLeft, w = Math.max(1, l + m.actualBoundingBoxRight), up = m.actualBoundingBoxAscent, h = Math.max(1, up + m.actualBoundingBoxDescent);
+      if (ch !== " ") el.innerHTML = `<svg viewBox="${-l} ${-up} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><text font-family="Special Gothic,Arial,sans-serif" font-weight="700" font-size="200" fill="currentColor">${ch}</text></svg>`;
+      cells.push({ el, base: ch === " " ? 0.25 : ch === "I" ? 0.42 : 1, v: 1, s: 0 });
+    }
+    rows.push({ p, cells, v: 1, s: 0 });
+  }
+  main.style.gap = main.style.padding = "clamp(8px,1.1vw,16px)";
+}
+let x = 0.5, y = 0.5, tx = 0.2, ty = 0.2, last = 0;
+const spring = (o, to, dt) => { o.s += ((to - o.v) * 120 - o.s * 13) * dt; o.v += o.s * dt; };
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.025, (now - last) / 1000); last = now;
+  if (!seen) return;
+  if (auto(now)) { tx = 0.5 + Math.sin(now / 1100) * 0.46; ty = 0.5 + Math.sin(now / 1730 + 1) * 0.44; }
+  x += (tx - x) * 0.2; y += (ty - y) * 0.2;
+  const still = calm && idle === 0;
+  rows.forEach((r, j) => {
+    const near = Math.exp(-(((j + 0.5) / rows.length - y) ** 2) * 11);
+    spring(r, still ? 1 : 0.42 + near * 2.5, dt); r.p.style.flexGrow = Math.max(0.1, r.v);
+    r.cells.forEach((k, i) => {
+      const d = (i + 0.5) / r.cells.length - x;
+      spring(k, still ? 1 : 0.34 + Math.exp(-d * d * 16) * 2.8, dt);
+      k.el.style.flexGrow = Math.max(0.05, k.v) * k.base; k.el.style.marginLeft = i ? "clamp(4px,.7vw,11px)" : 0;
+    });
+  });
+}
+document.fonts.load('700 200px "Special Gothic"').catch(() => {}).then(() => { build(); requestAnimationFrame(frame); });
+const go = (e) => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; idle = performance.now() + 2500; };
+main.addEventListener("pointermove", go); main.addEventListener("pointerdown", go);
+main.addEventListener("keydown", (e) => { const d = { ArrowRight: [0.12, 0], ArrowLeft: [-0.12, 0], ArrowDown: [0, 0.2], ArrowUp: [0, -0.2] }[e.key]; if (d) { e.preventDefault(); tx = Math.max(0, Math.min(1, tx + d[0])); ty = Math.max(0, Math.min(1, ty + d[1])); idle = performance.now() + 4000; } });
+</script>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still water</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#5f8a8c;color:#fff;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}canvas{cursor:pointer;touch-action:pan-y}
+</style>
+
+<canvas role="img" aria-label="A photo of San Francisco bay that behaves like the surface of water."></canvas>
+
+<script>
+const FRAG = `
+precision highp float;
+uniform sampler2D img, water; uniform vec2 res, size, cells;
+vec3 photo(vec2 p) {
+  vec2 s = res / size; float f = max(s.x, s.y); vec2 uv = p / (size * f) + (1. - res / (size * f)) * vec2(.24, .5);
+  return texture2D(img, clamp(uv, .002, .998)).rgb;
+}
+float high(vec2 uv) { return (texture2D(water, uv).r - .5) * 2.; }
+void main() {
+  vec2 uv = gl_FragCoord.xy / res, e = 1. / cells;
+  vec2 n = vec2(high(uv + vec2(e.x, 0.)) - high(uv - vec2(e.x, 0.)), high(uv + vec2(0., e.y)) - high(uv - vec2(0., e.y)));
+  vec3 c = photo(gl_FragCoord.xy - n * res.y * .32);              // the slope bends what is below
+  float light = dot(n, normalize(vec2(-.6, .8)));
+  c += clamp(light, 0., 1.) * 1.5 * vec3(1., .98, .92);          // and catches the sky on one side
+  c *= 1. - clamp(-light, 0., .5) * 1.1;
+  gl_FragColor = vec4(c, 1.);
+}`;
+const canvas = document.querySelector("canvas");
+const gl = canvas.getContext("webgl");
+const program = gl.createProgram();
+for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, FRAG]]) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  gl.attachShader(program, s);
+}
+gl.linkProgram(program); gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
+const U = (n) => gl.getUniformLocation(program, n);
+function resize() {
+  const k = Math.min(devicePixelRatio, 1.75);
+  canvas.width = innerWidth * k; canvas.height = innerHeight * k;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+addEventListener("resize", resize); resize();
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+// Water: two grids of heights. The next height of a cell is the average of its neighbours, doubled, minus where it was.
+let CW, CH, now_, old_, bytes;
+function grid() { const s = Math.sqrt((innerWidth * innerHeight) / 26000); CW = Math.round(innerWidth / s); CH = Math.round(innerHeight / s); now_ = new Float32Array(CW * CH); old_ = new Float32Array(CW * CH); bytes = new Uint8Array(CW * CH); }
+addEventListener("resize", grid); grid();
+function push(px, py, r, amount) {
+  const x = (px / innerWidth) * CW, y = (1 - py / innerHeight) * CH;
+  for (let j = Math.max(1, Math.floor(y - r)); j < Math.min(CH - 1, y + r); j++) for (let i = Math.max(1, Math.floor(x - r)); i < Math.min(CW - 1, x + r); i++) { const d = Math.hypot(i - x, j - y) / r; if (d < 1) now_[j * CW + i] -= amount * (0.5 + 0.5 * Math.cos(d * Math.PI)); }
+}
+function step() {
+  for (let j = 1; j < CH - 1; j++) for (let i = 1; i < CW - 1; i++) { const n = j * CW + i; old_[n] = ((now_[n - 1] + now_[n + 1] + now_[n - CW] + now_[n + CW]) * 0.5 - old_[n]) * 0.986; }
+  [now_, old_] = [old_, now_];
+}
+const slots = [gl.createTexture(), gl.createTexture()];
+slots.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); });
+gl.uniform1i(U("img"), 0); gl.uniform1i(U("water"), 1);
+const photo = new Image();
+photo.onload = () => { gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.uniform2f(U("size"), photo.width, photo.height); requestAnimationFrame(frame); };
+photo.src = "photo.webp";
+let next = 400, was = 0, left = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(50, now - was); was = now;
+  if (!seen) return;
+  if (auto(now) && now > next) { push(innerWidth * (0.12 + Math.random() * 0.76), innerHeight * (0.15 + Math.random() * 0.75), 5 + Math.random() * 4, 0.55); next = now + 700 + Math.random() * 1500; }
+  for (left += dt; left > 14; left -= 14) step();                // same speed on every screen
+  for (let i = 0; i < bytes.length; i++) bytes[i] = Math.max(0, Math.min(255, 127.5 + now_[i] * 200));
+  gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, CW, CH, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, bytes);
+  gl.uniform2f(U("res"), canvas.width, canvas.height); gl.uniform2f(U("cells"), CW, CH); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+let lx = 0, ly = 0;
+canvas.addEventListener("pointermove", (e) => { const d = Math.hypot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; if (!calm) push(lx, ly, 4, Math.min(0.2, d * 0.012)); idle = performance.now() + 2500; });
+canvas.addEventListener("pointerdown", (e) => { push(e.clientX, e.clientY, 9, calm ? 0.25 : 0.95); idle = performance.now() + 2500; });
+</script>
+</html>

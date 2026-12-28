@@ -220,5 +220,6 @@ html{font-size:17px}
 .nav{gap:10px}.nav.is-pill{padding:0 6px 0 14px}.nav{font-size:15.5px}.eye{width:34px}
 .nav nav{gap:12px}.nav nav .nav__talk{padding:8px 13px}
 .scribble--drag{display:none}
+.nav nav .nav__about{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}@view-transition{navigation:none}}

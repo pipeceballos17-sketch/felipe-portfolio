@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Machined dial</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#d8d5cd;color:#111;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+</style>
+
+<canvas role="slider" tabindex="0" aria-label="Level" aria-valuemin="0" aria-valuemax="40" aria-valuenow="12"></canvas>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const canvas = document.querySelector("canvas"), c = canvas.getContext("2d");
+let W, H;
+function resize() { const k = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; canvas.width = W * k; canvas.height = H * k; c.setTransform(k, 0, 0, k, 0, 0); }
+addEventListener("resize", resize); resize();
+const STEPS = 40, SWEEP = 280, FROM = -140;             // degrees, 0 is straight up
+let a = 12, v = 0, held = null, shown = 12, last = 0, heat = new Float32Array(STEPS + 1), sound = null, goal = 26, wait = 0;
+const rad = (d) => ((d - 90) * Math.PI) / 180, clamp = (n) => Math.max(0, Math.min(STEPS, n)), deg = (n) => FROM + (n / STEPS) * SWEEP;
+function tick() {                                  // a short click, only after the person has touched it
+  if (!sound) return;
+  navigator.vibrate?.(4);
+  const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime;
+  o.type = "triangle"; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(320, t + 0.018);
+  g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03); o.connect(g).connect(sound.destination); o.start(t); o.stop(t + 0.035);
+}
+function draw() {
+  const R = Math.min(W, H) * 0.27, x = W / 2, y = H * 0.5, turn = (deg(a) * Math.PI) / 180;
+  c.fillStyle = "#d8d5cd"; c.fillRect(0, 0, W, H);
+  c.lineCap = "round";
+  for (let i = 0; i <= STEPS; i++) {
+    const t = rad(deg(i)), on = i <= shown, big = i % 5 === 0, r0 = R * 1.24, r1 = r0 + R * (big ? 0.17 : 0.11) + heat[i] * R * 0.1;
+    c.strokeStyle = on ? "#e8380d" : "#aaa69b"; c.lineWidth = Math.max(2, R * (on ? 0.026 : 0.016));
+    c.beginPath(); c.moveTo(x + Math.cos(t) * r0, y + Math.sin(t) * r0); c.lineTo(x + Math.cos(t) * r1, y + Math.sin(t) * r1); c.stroke();
+  }
+  c.save(); c.shadowColor = "rgba(40,34,20,.42)"; c.shadowBlur = R * 0.5; c.shadowOffsetX = R * 0.1; c.shadowOffsetY = R * 0.26; c.fillStyle = "#77756f"; c.beginPath(); c.arc(x, y, R * 1.04, 0, 7); c.fill(); c.restore();
+  const N = 90;                                    // the grip: 90 grooves, each one lit by where it points
+  for (let i = 0; i < N; i++) {
+    const t = (i / N) * Math.PI * 2 + turn, l = Math.max(0, Math.cos(t + 2.2)), q = 0.17 + l * 0.72, s = (Math.PI / N) * 0.62;
+    c.fillStyle = `rgb(${q * 235},${q * 233},${q * 226})`; c.beginPath(); c.arc(x, y, R * 1.05, t - s, t + s); c.arc(x, y, R * 0.9, t + s, t - s, true); c.fill();
+  }
+  // Turned metal: light goes round the centre in two bright fans. It stays still while the knob turns.
+  const g = c.createConicGradient(-2.2, x, y), stops = [[0, 250], [0.09, 176], [0.22, 118], [0.36, 172], [0.48, 236], [0.58, 168], [0.74, 104], [0.9, 176], [1, 250]];
+  stops.forEach(([p, n]) => g.addColorStop(p, `rgb(${n},${n - 1},${n - 5})`)); c.fillStyle = g; c.beginPath(); c.arc(x, y, R * 0.92, 0, 7); c.fill();
+  c.lineWidth = 0.7; for (let r = R * 0.06; r < R * 0.9; r += 2.2) { c.strokeStyle = `rgba(${Math.sin(r * 12.9) > 0 ? "255,255,255" : "30,28,22"},.09)`; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
+  c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, R * 0.915, 2.6, 5.4); c.stroke();
+  const t = rad(deg(a)); c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = R * 0.055; c.beginPath(); c.moveTo(x + Math.cos(t) * R * 0.58 + 1.5, y + Math.sin(t) * R * 0.58 + 1.5); c.lineTo(x + Math.cos(t) * R * 0.8 + 1.5, y + Math.sin(t) * R * 0.8 + 1.5); c.stroke();
+  c.strokeStyle = "#e8380d"; c.beginPath(); c.moveTo(x + Math.cos(t) * R * 0.58, y + Math.sin(t) * R * 0.58); c.lineTo(x + Math.cos(t) * R * 0.8, y + Math.sin(t) * R * 0.8); c.stroke();
+  c.fillStyle = "#111"; c.textAlign = "center"; c.font = `600 ${R * 0.42}px "Special Gothic", Arial, sans-serif`; c.letterSpacing = -R * 0.015 + "px"; c.fillText(shown, x, y + R * 1.52);
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!seen) return;
+  const dt = Math.min(33, now - last) / 16.7; last = now;
+  if (!held) {
+    if (auto(now)) { if (now > wait) { goal = 4 + Math.floor(Math.random() * 33); wait = now + 2300; } v += (goal - a) * 0.012 * dt; v *= 0.86; }
+    else if (Math.abs(v) < 0.09) { v += (Math.round(a) - a) * 0.2; v *= 0.62; }       // slow enough: it falls into the nearest notch
+    else v *= Math.pow(0.955, dt);
+    a += v * dt; if (a < 0 || a > STEPS) { a = clamp(a); v *= -0.3; }
+  }
+  const n = Math.round(a);
+  if (n !== shown) { const s = Math.sign(n - shown); for (let i = shown; i !== n; i += s) heat[i] = 1; heat[n] = 1; shown = n; tick(); canvas.setAttribute("aria-valuenow", n); }
+  for (let i = 0; i <= STEPS; i++) heat[i] *= calm ? 0 : 0.9;
+  draw();
+}
+document.fonts.load('600 60px "Special Gothic"').catch(() => {}).then(() => requestAnimationFrame(frame));
+const angle = (e) => (Math.atan2(e.clientY - H * 0.5, e.clientX - W / 2) * 180) / Math.PI;
+const wake = () => { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); };
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); wake(); held = { t: angle(e), raw: a }; v = 0; idle = 1e12; });
+canvas.addEventListener("pointermove", (e) => {
+  if (!held) return;
+  const t = angle(e), d = ((((t - held.t) % 360) + 540) % 360) - 180; held.t = t;
+  held.raw = clamp(held.raw + (d / SWEEP) * STEPS);
+  const near = Math.round(held.raw), pull = held.raw - near, before = a;
+  a = near + Math.sign(pull) * Math.pow(Math.abs(pull) * 2, 1.9) / 2;                    // it sticks to each notch and then jumps
+  v = v * 0.5 + (a - before) * 0.5;
+});
+const drop = () => { if (!held) return; held = null; if (calm) { v = 0; a = Math.round(a); } idle = performance.now() + 4000; };
+canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
+canvas.addEventListener("wheel", (e) => { if (!e.ctrlKey && document.activeElement === canvas) { e.preventDefault(); wake(); v += Math.sign(e.deltaY) * -0.16; idle = performance.now() + 4000; } }, { passive: false });
+canvas.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); wake(); a = clamp(Math.round(a) + d); v = 0; idle = performance.now() + 4000; } });
+</script>
+</html>

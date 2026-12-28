@@ -1,0 +1,13 @@
+{
+  "name": "Hold to pour",
+  "line": "A button you fill",
+  "made": "Canvas",
+  "bg": "#e9e2d2",
+  "ink": "#5a0a1e",
+  "refs": [
+    {
+      "name": "Flo, hold to commit, on Mobbin",
+      "url": "https://mobbin.com/screens/11f70b63-2921-489d-b57a-db4ad22356da"
+    }
+  ]
+}

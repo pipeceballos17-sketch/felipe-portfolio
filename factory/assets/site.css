@@ -1,0 +1,62 @@
+@font-face{font-family:"Special Gothic";src:url(special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Just Me Again";src:url(just-me-again.woff2) format("woff2");font-display:swap}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+:root{--bg0:#0e0e0e;--fg:#f4f4f2;--dim:#a3a3a0;--line:#2c2c2b;--pad:clamp(16px,2.2vw,36px);--gap:clamp(8px,.9vw,14px);--rad:clamp(8px,.8vw,12px);--nav:72px;--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.19 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--ease:cubic-bezier(.2,.7,.1,1)}
+*{box-sizing:border-box;margin:0}
+html{background:#000 var(--noise);color:var(--fg);font:400 18px/1.45 "Special Gothic",Arial,sans-serif;-webkit-text-size-adjust:100%;scroll-padding-top:var(--nav)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2{font-weight:500;line-height:1;text-wrap:balance}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.nav{position:sticky;top:10px;z-index:10;height:var(--nav);margin:0 auto;width:100%;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid transparent;border-radius:99px;view-transition-name:nav;transition:width .55s cubic-bezier(.2,1.1,.3,1),height .4s var(--ease),padding .4s var(--ease),background-color .3s,box-shadow .3s,border-color .3s}
+.nav.is-pill{width:min(620px,100% - 24px);height:56px;padding:0 8px 0 20px;background-color:rgba(20,20,20,.55);border-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -1px 5px rgba(0,0,0,.2),0 8px 27px rgba(0,0,0,.45)}
+.nav__logo{display:flex;align-items:center;gap:12px;font-weight:500;white-space:nowrap}
+.nav nav{display:flex;align-items:center;gap:clamp(12px,1.8vw,26px)}
+.eye{width:38px;overflow:visible}
+.nav nav a:not(.nav__talk){background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s var(--ease)}
+.nav nav a:not(.nav__talk):hover{background-size:100% 1px}
+.nav nav>*{padding-block:8px;white-space:nowrap}
+.nav nav .nav__talk{background:#fff;color:#111;border-radius:99px;padding:9px 18px;font-weight:500;order:3;white-space:nowrap;transition:transform .3s var(--ease)}
+.nav__talk:hover{transform:scale(1.04)}
+.glass,.nav__lang{background:rgba(217,217,217,.22);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 1px rgba(255,255,255,.2),inset 0 -1px 5px rgba(0,0,0,.15),0 6px 19px rgba(0,0,0,.35)}
+.nav nav .nav__lang{min-width:44px;border-radius:99px;padding:5px 10px;font-size:15px}
+.nav__lang:hover{background:rgba(217,217,217,.36)}
+
+/* marker */
+.hand,.scribble{font-family:"Just Me Again",cursive;font-weight:400;letter-spacing:0}
+.hand{font-size:1.24em;line-height:.6;display:inline-block;transform:translateY(.05em) rotate(-3deg)}
+.scribble{display:flex;align-items:flex-start;gap:10px;font-size:clamp(28px,2.5vw,42px);line-height:1;white-space:nowrap}
+.arrow{width:clamp(70px,7vw,112px);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.scribble--drag{position:absolute;right:calc(var(--pad) + 2vw);top:calc(100% + 6px);z-index:2;transform:rotate(4deg)}
+
+.intro{display:grid;grid-template-columns:7fr 5fr;gap:20px 40px;align-items:end;padding:clamp(20px,4.5vh,56px) var(--pad) clamp(28px,3vw,48px)}
+.intro h1{font-size:clamp(50px,9vw,164px);letter-spacing:-.045em;line-height:.88}
+.intro .hand{font-size:.62em;line-height:.8;transform:rotate(-4deg)}
+.intro__side{display:grid;gap:22px}
+.intro .scribble{transform:rotate(-2deg);align-items:center}
+.intro .arrow{transform:rotate(38deg) translateY(10px)}
+.intro p:not(.scribble){font-size:clamp(18px,1.45vw,23px);line-height:1.35;max-width:27em;text-wrap:pretty}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(40px,4.4vw,72px) var(--gap);padding:0 var(--pad);align-items:start}
+.piece{grid-column:span 6}
+.piece--12{grid-column:span 12}
+.frame{position:relative;height:clamp(520px,50vw,860px);background:var(--bg);border-radius:var(--rad);overflow:hidden;contain:paint}
+.piece--12 .frame{height:clamp(540px,min(54vw,86svh),940px)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 30px;align-items:baseline;padding:clamp(12px,1.2vw,18px) 2px 0}
+.label h2{font-size:clamp(27px,2.5vw,42px);letter-spacing:-.03em}
+.label p{grid-row:2;line-height:1.3;padding:8px 0}
+.acts{grid-row:2;display:flex;flex-wrap:wrap;gap:2px clamp(16px,1.6vw,26px)}
+.piece--6 .label{grid-template-columns:1fr}
+.piece--6 .acts{grid-row:3}
+.acts>*{padding:8px 0;color:var(--dim);background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1px no-repeat;transition:background-size .35s var(--ease),color .2s}
+.acts>:first-child{color:var(--fg);background-size:100% 1px}
+.acts>:hover{color:var(--fg);background-size:100% 1px}
+.prompt{padding:22px 2px 30px;border-top:1px solid var(--line);margin-top:10px;max-width:46em}
+.prompt pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt p{margin-top:20px;color:var(--dim)}.prompt a{text-decoration:underline;text-underline-offset:3px}
+.foot{padding:clamp(110px,16vw,240px) var(--pad) clamp(40px,5vw,80px)}
+.foot h2{font-size:clamp(56px,11vw,200px);letter-spacing:-.045em;line-height:.86;margin-bottom:.3em}
+.foot p{max-width:36em;color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px){html{font-size:17px}.nav__logo span{display:none}.nav{gap:10px}.nav nav{gap:12px}.nav.is-pill{padding:0 6px 0 14px}.nav{font-size:15.5px}.eye{width:34px}.nav nav .nav__talk{padding:8px 13px}.intro{grid-template-columns:1fr}.piece,.piece--12{grid-column:span 12}.frame,.piece--12 .frame{height:min(142vw,640px)}.label{grid-template-columns:1fr}.acts{grid-row:3}.acts a{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

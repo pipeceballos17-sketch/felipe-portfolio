@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zipper</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#2457ff;color:#fff;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+</style>
+
+<canvas role="slider" tabindex="0" aria-label="Zipper" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const canvas = document.querySelector("canvas"), c = canvas.getContext("2d");
+let W, H;
+function resize() { const k = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; canvas.width = W * k; canvas.height = H * k; c.setTransform(k, 0, 0, k, 0, 0); }
+addEventListener("resize", resize); resize();
+let at = 0.06, to = 0.06, v = 0, held = null, tab = 0, tv = 0, last = 0;
+const slider = () => H * (0.08 + at * 0.8), GAP = () => W * 0.36;
+// Half the opening at height y. Zero below the slider; above it the cloth falls open like a V with soft shoulders.
+const half = (y) => { const d = slider() - 16 - y; return d <= 0 ? 0 : GAP() * (1 - Math.exp(-d / (H * 0.42))) * Math.min(1, d / 60 + 0.12) * Math.min(1, at * 2.2); };
+
+function cloth(side) {
+  const x = (y) => W / 2 + side * (half(y) + 9);
+  c.beginPath(); c.moveTo(side < 0 ? 0 : W, 0); for (let y = 0; y <= H; y += 8) c.lineTo(x(y), y); c.lineTo(x(H), H); c.lineTo(side < 0 ? 0 : W, H); c.closePath();
+}
+function piece(side) {
+  c.save(); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 40; c.shadowOffsetX = -side * 6; c.shadowOffsetY = 12; cloth(side); c.fillStyle = "#2457ff"; c.fill(); c.restore();
+  c.save(); cloth(side); c.clip();
+  for (let k = 0; k < 3; k++) {                    // folds that start at the slider and die in the cloth
+    const y = slider() + 10 + k * 8, a = half(0) / GAP();
+    c.strokeStyle = `rgba(${k % 2 ? "255,255,255" : "6,20,90"},${0.08 * a})`; c.lineWidth = 30 + k * 26; c.beginPath(); c.moveTo(W / 2 + side * 26, y); c.quadraticCurveTo(W / 2 + side * W * 0.2, y - H * 0.05 * (k - 1), W / 2 + side * W * 0.62, y - H * (0.3 - k * 0.16)); c.stroke();
+  }
+  c.strokeStyle = "#1a44d6"; c.lineWidth = 46; c.beginPath(); for (let y = -10; y <= H + 10; y += 8) c.lineTo(W / 2 + side * (half(y) + 14), y); c.stroke();
+  c.setLineDash([9, 6]); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 2; c.beginPath(); for (let y = -10; y <= H + 10; y += 8) c.lineTo(W / 2 + side * (half(y) + 46), y); c.stroke();
+  c.restore();
+}
+function teeth(side) {
+  const step = 15, gap = side < 0 ? 0 : step / 2;
+  for (let y = -step + gap; y < H + step; y += step) {
+    const h = half(y), slope = Math.atan2(half(y + 4) - half(y - 4), 8) * side;
+    c.save(); c.translate(W / 2 + side * (h + 3), y); c.rotate(-slope); c.scale(side, 1);
+    c.fillStyle = "#8c7436"; c.beginPath(); c.roundRect(-10, -4, 22, 9.5, 2.5); c.fill();
+    c.fillStyle = "#e9cf86"; c.beginPath(); c.roundRect(-10, -5, 22, 8, 2.5); c.fill();
+    c.fillStyle = "#fff3c9"; c.fillRect(-7, -4, 14, 1.8); c.restore();
+  }
+}
+function pull() {
+  const y = slider(); c.save(); c.translate(W / 2, y);
+  c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 16; c.shadowOffsetY = 8;
+  const g = c.createLinearGradient(-26, 0, 26, 0); g.addColorStop(0, "#a88b43"); g.addColorStop(0.35, "#fff0bd"); g.addColorStop(0.6, "#dcbf72"); g.addColorStop(1, "#8f7434");
+  c.fillStyle = g; c.beginPath(); c.moveTo(-27, -24); c.quadraticCurveTo(0, -36, 27, -24); c.lineTo(19, 27); c.quadraticCurveTo(0, 33, -19, 27); c.closePath(); c.fill();
+  c.rotate(tab); c.beginPath(); c.roundRect(-14, -4, 28, 96, 12); c.roundRect(-6, 60, 12, 22, 6); c.fill("evenodd");
+  c.shadowColor = "transparent"; c.fillStyle = "#8f7434"; c.beginPath(); c.roundRect(-9, -9, 18, 15, 5); c.fill(); c.restore();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!seen) return;
+  const dt = Math.min(33, now - last) / 16.7; last = now;
+  if (auto(now) && !held) to = 0.5 - Math.cos(now / 1500) * 0.44;
+  const before = at;
+  if (calm) at = to; else { v += (to - at) * (held ? 0.28 : 0.035) * dt; v *= held ? 0.5 : 0.8; at += v * dt; }
+  tv += (-tab * 0.03 - (at - before) * (held ? held.lean : 0.6)) * dt; tv *= 0.93; tab = calm ? 0 : tab + tv * dt;
+  c.fillStyle = "#ffd21f"; c.fillRect(0, 0, W, H);
+  c.fillStyle = "#111"; c.textAlign = "center"; const s = Math.min(W * 0.15, H * 0.2); c.font = `700 ${s}px "Special Gothic", Arial, sans-serif`; c.letterSpacing = -s * 0.04 + "px"; c.fillText("Oh, hi.", W / 2, H * 0.27);
+  piece(-1); piece(1); teeth(-1); teeth(1); pull();
+}
+document.fonts.load('700 80px "Special Gothic"').catch(() => {}).then(() => requestAnimationFrame(frame));
+const say = () => canvas.setAttribute("aria-valuenow", Math.round(to * 100)), clamp = (n) => Math.max(0, Math.min(1, n));
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); held = { y: e.clientY, from: at, lean: (e.clientX - W / 2) / W * 6 }; idle = 1e12; });
+canvas.addEventListener("pointermove", (e) => { if (!held) return; const n = clamp(held.from + (e.clientY - held.y) / (H * 0.8)); if (!calm && Math.floor(n * 40) !== Math.floor(to * 40)) navigator.vibrate?.(3); to = n; held.lean = (e.clientX - W / 2) / W * 6; say(); });
+const drop = () => { held = null; idle = performance.now() + 3500; };
+canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
+canvas.addEventListener("keydown", (e) => { const d = { ArrowDown: 0.08, ArrowUp: -0.08, ArrowRight: 0.08, ArrowLeft: -0.08 }[e.key]; if (d) { e.preventDefault(); to = clamp(to + d); idle = performance.now() + 3500; say(); } });
+</script>
+</html>

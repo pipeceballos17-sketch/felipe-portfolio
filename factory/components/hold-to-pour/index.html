@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold to pour</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#e9e2d2;color:#5a0a1e;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+button{position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none}
+</style>
+
+<canvas aria-hidden="true"></canvas>
+<button aria-label="Hold to pour"></button>
+<span role="status" style="position:absolute;clip-path:inset(50%)"></span>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const canvas = document.querySelector("canvas"), c = canvas.getContext("2d"), button = document.querySelector("button"), status = document.querySelector("[role=status]");
+const INK = "#b3123d", PAPER = "#e9e2d2", DARK = "#5a0a1e", N = 110, FILL = 2400;      // ms of holding to fill it
+let W, H, h = new Float32Array(N), v = new Float32Array(N), level = 0, on = false, full = 0, x = 0.5, tx = 0.5, stream = 0, last = 0, bubbles = [], show = 0;
+function resize() { const k = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; canvas.width = W * k; canvas.height = H * k; c.setTransform(k, 0, 0, k, 0, 0); }
+addEventListener("resize", resize); resize();
+
+const top_ = () => H * (0.965 - level * 0.72);
+const at = (px) => top_() - h[Math.max(0, Math.min(N - 1, Math.round((px / W) * (N - 1))))];
+function surface() {
+  c.beginPath(); c.moveTo(0, H); c.lineTo(0, top_() - h[0]);
+  for (let i = 0; i < N - 1; i++) { const a = (i / (N - 1)) * W, b = ((i + 1) / (N - 1)) * W; c.quadraticCurveTo(a, top_() - h[i], (a + b) / 2, top_() - (h[i] + h[i + 1]) / 2); }
+  c.lineTo(W, top_() - h[N - 1]); c.lineTo(W, H); c.closePath();
+}
+function word(color) {
+  const text = full ? "Full" : "Hold", size = Math.min(W * 0.46, H * 0.5);
+  c.font = `600 ${size}px "Special Gothic", Arial, sans-serif`; c.letterSpacing = -size * 0.045 + "px"; c.textAlign = "center"; c.fillStyle = color;
+  c.fillText(text, W / 2, H * 0.53 + size * 0.34);
+}
+function water(dt) {                               // a row of springs, each one pulled by its neighbours
+  for (let n = 0; n < 3; n++) {
+    for (let i = 0; i < N; i++) { const l = h[Math.max(0, i - 1)], r = h[Math.min(N - 1, i + 1)]; v[i] = (v[i] + (l + r - 2 * h[i]) * 0.32 - h[i] * 0.0035) * 0.991; }
+    for (let i = 0; i < N; i++) h[i] += v[i];
+  }
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(33, now - last); last = now;
+  if (!seen) return;
+  if (auto(now) && !full) { const s = (now - show) % 5200; on = s > 900 && s < 3900; tx = 0.5 + Math.sin(now / 900) * 0.2; }
+  x += (tx - x) * 0.14;
+  stream += ((on && !full ? 1 : 0) - stream) * (on ? 0.2 : 0.12);
+  if (on && !full) {
+    level = Math.min(1, level + dt / FILL);
+    if (!calm) { const i = Math.round(x * (N - 1)); for (let d = -3; d < 4; d++) if (h[i + d] !== undefined) v[i + d] -= (1.9 - Math.abs(d) * 0.42) * Math.min(1, 0.12 + level * 2.4) * (0.6 + Math.random() * 0.8); }
+    if (!calm && Math.random() < 0.45) bubbles.push({ x: x * W + (Math.random() - 0.5) * 60, y: at(x * W) + 40 + Math.random() * 70, r: 2 + Math.random() * 7, s: 0.5 + Math.random() });
+    if (level === 1) { full = now; on = false; status.textContent = "Full"; navigator.vibrate?.(20); }
+  } else if (full ? now - full > 1500 : true) level = Math.max(0, level - dt / (full ? 900 : 5200));       // it empties slowly if you stop
+  if (full && level === 0) { full = 0; status.textContent = ""; show = now; }
+  if (!calm) water(dt);
+  c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+  word(DARK);
+  if (stream > 0.02) {
+    const w = 15 * stream, y = at(x * W), lean = (tx - x) * W * 0.5;
+    c.fillStyle = INK; c.beginPath(); c.moveTo(x * W + lean - w * 0.75, 0);
+    c.quadraticCurveTo(x * W - w * 0.35 + lean * 0.4, y * 0.5, x * W - w * 0.5, y + 6); c.lineTo(x * W + w * 0.5, y + 6);
+    c.quadraticCurveTo(x * W + w * 0.35 + lean * 0.4, y * 0.5, x * W + lean + w * 0.75, 0); c.fill();
+  }
+  c.save(); surface(); c.fillStyle = INK; c.fill(); c.clip();
+  word(PAPER);                                     // the same word, light, only where there is water
+  c.strokeStyle = PAPER; c.lineWidth = 1.5;
+  bubbles = bubbles.filter((b) => { b.y -= b.s * dt * 0.09; b.x += Math.sin(b.y / 16) * 0.4; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.stroke(); return b.y > at(b.x) + b.r; });
+  c.restore();
+}
+requestAnimationFrame(frame);
+const press = () => { if (!full) on = true; idle = 1e12; };
+const release = () => { on = false; idle = show = performance.now() + 3500; };
+button.addEventListener("pointerdown", (e) => { button.setPointerCapture(e.pointerId); tx = x = e.clientX / W; press(); });
+button.addEventListener("pointermove", (e) => {
+  tx = e.clientX / W; if (idle < 1e11) idle = show = performance.now() + 3500;
+  const i = Math.round(tx * (N - 1)); if (!calm && e.clientY > top_() - 30 && v[i] !== undefined) v[i] += Math.max(-3, Math.min(3, e.movementY * 0.25 + Math.abs(e.movementX) * 0.08));
+});
+["pointerup", "pointercancel", "blur"].forEach((n) => button.addEventListener(n, release));
+button.addEventListener("contextmenu", (e) => e.preventDefault());
+button.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); tx = 0.5; press(); } });
+button.addEventListener("keyup", release);
+</script>
+</html>

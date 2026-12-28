@@ -1,0 +1,13 @@
+{
+  "name": "Mercury",
+  "line": "A drawing in liquid metal",
+  "made": "WebGL",
+  "bg": "#c9c9c6",
+  "ink": "#111",
+  "refs": [
+    {
+      "name": "21st.dev",
+      "url": "https://21st.dev/community/components"
+    }
+  ]
+}

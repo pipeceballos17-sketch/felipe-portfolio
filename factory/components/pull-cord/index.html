@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pull cord</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#20242c;color:#f6efdc;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+</style>
+
+<canvas role="switch" tabindex="0" aria-checked="false" aria-label="Lamp"></canvas>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const canvas = document.querySelector("canvas"), c = canvas.getContext("2d");
+let W, H;
+function resize() { const k = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; canvas.width = W * k; canvas.height = H * k; c.setTransform(k, 0, 0, k, 0, 0); }
+addEventListener("resize", resize); resize();
+const N = 15, mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = (v, a = 1) => `rgba(${v},${a})`;
+let on = false, glow = 0, spd = 0, held = false, pointer = [0, 0], armed = true, last = 0, next = 1500, tug = 0, rope = [], swing = 0, sv = 0;
+const lampX = () => W * 0.44, lampY = () => H * 0.4, size = () => Math.min(W, H) * 0.23, cordX = () => lampX() + size() * 0.55;
+const start = () => { const seg = (H * 0.34) / (N - 1); rope = Array.from({ length: N }, (_, i) => ({ x: cordX(), y: lampY() + i * seg, px: cordX(), py: lampY() + i * seg })); };
+start(); addEventListener("resize", start);
+
+function toggle() { on = !on; spd = on ? 0.16 : 0; canvas.setAttribute("aria-checked", on); navigator.vibrate?.(12); }
+function physics(ax, ay) {                         // a rope: points that remember where they were, kept at the same distance
+  const seg = (H * 0.34) / (N - 1);
+  for (const p of rope) { const vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + 0.42; }
+  const end = rope[N - 1];
+  
+  for (let k = 0; k < 26; k++) {
+    rope[0].x = ax; rope[0].y = ay;
+    if (tug > 0) end.y = Math.max(end.y, ay + H * 0.34 * 1.2);
+    if (held) { end.x += (pointer[0] - end.x) * 0.7; end.y += (Math.min(pointer[1], ay + H * 0.46) - end.y) * 0.7; }
+    for (let i = 0; i < N - 1; i++) {
+      const a = rope[i], b = rope[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = ((d - seg) / d) * 0.5;
+      if (i) { a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f; } else { b.x -= dx * f * 2; b.y -= dy * f * 2; }
+    }
+  }
+  if (tug > 0) tug--;
+  const long = Math.hypot(end.x - ax, end.y - ay) / (H * 0.34);
+  if (armed && long > 1.13) { toggle(); armed = false; } else if (long < 1.05) armed = true;     // the click is in the stretch, not in the release
+}
+function shade(s, t) {
+  c.beginPath(); c.moveTo(-s * 0.42, -s * 0.52); c.lineTo(s * 0.42, -s * 0.52); c.lineTo(s, s * 0.36); c.quadraticCurveTo(0, s * 0.56, -s, s * 0.36); c.closePath();
+  const dark = [64, 70, 82], lit = [255, 214, 130], g = c.createLinearGradient(-s, 0, s, 0);
+  g.addColorStop(0, rgb(mix([40, 44, 53], [235, 168, 78], t))); g.addColorStop(0.42, rgb(mix(dark, lit, t))); g.addColorStop(1, rgb(mix([34, 38, 46], [226, 150, 62], t)));
+  c.fillStyle = g; c.fill();
+}
+function draw() {
+  const t = glow, s = size(), x = lampX(), y = lampY(), wall = mix([32, 36, 44], [240, 214, 160], t * 0.92);
+  c.fillStyle = rgb(wall); c.fillRect(0, 0, W, H);
+  if (t > 0.01) {                                  // light on the wall: one cone up, one cone down
+    for (const dir of [-1, 1]) {
+      const g = c.createRadialGradient(x, y + dir * s * 0.2, s * 0.2, x, y + dir * s * 1.1, s * 3.1);
+      g.addColorStop(0, `rgba(255,246,214,${0.95 * t})`); g.addColorStop(1, "rgba(255,240,200,0)");
+      c.fillStyle = g; c.beginPath(); c.moveTo(x - s * (dir < 0 ? 0.4 : 0.95), y + dir * s * 0.4); c.lineTo(x + s * (dir < 0 ? 0.4 : 0.95), y + dir * s * 0.4);
+      c.lineTo(x + s * (dir < 0 ? 2 : 3.4), y + dir * s * 4.6); c.lineTo(x - s * (dir < 0 ? 2 : 3.4), y + dir * s * 4.6); c.fill();
+    }
+  }
+  c.save(); c.translate(x, 0); c.rotate(swing);
+  c.strokeStyle = rgb(mix([14, 16, 20], [70, 46, 20], t)); c.lineWidth = 3; c.beginPath(); c.moveTo(0, -10); c.lineTo(0, y - s * 0.6); c.stroke();
+  c.translate(0, y);
+  c.fillStyle = rgb(mix([16, 18, 22], [92, 60, 26], t)); c.fillRect(-s * 0.1, -s * 0.66, s * 0.2, s * 0.16);
+  c.fillStyle = rgb(mix([70, 76, 88], [255, 252, 236], t)); c.beginPath(); c.arc(0, s * 0.36, s * 0.24, 0, Math.PI); c.fill();
+  shade(s, t); c.restore();
+  c.strokeStyle = rgb(mix([190, 184, 168], [104, 70, 34], t)); c.lineWidth = 2.5; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(rope[0].x, rope[0].y);
+  for (let i = 1; i < N - 1; i++) c.quadraticCurveTo(rope[i].x, rope[i].y, (rope[i].x + rope[i + 1].x) / 2, (rope[i].y + rope[i + 1].y) / 2);
+  const e = rope[N - 1], q = rope[N - 2]; c.lineTo(e.x, e.y); c.stroke();
+  c.save(); c.translate(e.x, e.y); c.rotate(Math.atan2(e.y - q.y, e.x - q.x) - Math.PI / 2); c.fillStyle = "#e4532b"; c.beginPath(); c.roundRect(-s * 0.075, -2, s * 0.15, s * 0.3, s * 0.075); c.fill(); c.restore();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!seen) return;
+  const dt = Math.min(33, now - last); last = now;
+  if (auto(now) && now > next && !held) { tug = 13; next = now + 3400; }
+  spd += ((on ? 1 : 0) - glow) * 0.12; spd *= on ? 0.62 : 0.5; glow = calm ? +on : Math.max(0, Math.min(1.08, glow + spd));    // a small flash when it comes on
+  const e = rope[N - 1]; sv += -swing * 0.012 + (calm ? 0 : (e.x - cordX()) * 0.0000035 * (held ? 2 : 1)); sv *= 0.985; swing += sv;
+  const ax = lampX() + Math.cos(swing) * size() * 0.55 - Math.sin(swing) * lampY(), ay = Math.sin(swing) * size() * 0.55 + Math.cos(swing) * lampY() + size() * 0.36;
+  if (!calm || held || !frame.done) { physics(ax, ay); if (calm && !held) { rope.forEach((p, i) => { p.x = p.px = ax; p.y = p.py = ay + (i * H * 0.34) / (N - 1); }); frame.done = 1; } }
+  draw();
+}
+requestAnimationFrame(frame);
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); held = true; frame.done = 0; pointer = [e.clientX, e.clientY]; idle = 1e12; });
+canvas.addEventListener("pointermove", (e) => { pointer = [e.clientX, e.clientY]; });
+const drop = () => { held = false; frame.done = 0; idle = performance.now() + 4000; };
+canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
+canvas.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); idle = performance.now() + 4000; if (calm) toggle(); else tug = 13; } });
+</script>
+</html>

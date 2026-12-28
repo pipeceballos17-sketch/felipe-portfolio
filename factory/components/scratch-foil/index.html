@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scratch foil</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#5a2ee0;color:#fff;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.under{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#f7c5d8;color:#c0143c}
+.under b{display:block;font-size:min(38vw,38vh);font-weight:700;letter-spacing:-.06em;line-height:.8}
+.under span{font-size:min(7vw,6.4vh);font-weight:600;letter-spacing:-.03em;margin-top:.5em}
+.again{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:8px 4px;border-bottom:2px solid;color:#c0143c;font-size:20px;z-index:2}
+[hidden]{display:none}
+</style>
+
+<div class="under"><b>2x1</b><span>on the table,<br>tonight</span></div>
+<canvas role="button" tabindex="0" aria-label="Scratch card. Press Enter to uncover it."></canvas>
+<button class="again" hidden>Another one</button>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const canvas = document.querySelector("canvas"), c = canvas.getContext("2d"), again = document.querySelector(".again"), under = document.querySelector(".under");
+let W, H, K, foil, bits = [], done = 0, hand = null, lx = 0, ly = 0, tilt = 0.5, want = 0.5, start = 700;
+const cover = document.createElement("canvas"), x = cover.getContext("2d"), GRID = 26;
+let left = new Set();
+function fresh() {                                 // one hidden canvas is the foil. Scratching erases from it
+  K = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight;
+  canvas.width = cover.width = W * K; canvas.height = cover.height = H * K; c.setTransform(K, 0, 0, K, 0, 0); x.setTransform(K, 0, 0, K, 0, 0);
+  x.globalCompositeOperation = "source-over"; x.fillStyle = "#b9bbbf"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#a6a8ad"; x.textAlign = "center"; const s = Math.min(W, H) * 0.105; x.font = `700 ${s}px "Special Gothic", Arial, sans-serif`; x.letterSpacing = -s * 0.03 + "px";
+  for (let r = 0; r * s * 0.98 < H + s; r++) for (let i = -1; i * s * 3.7 < W + s * 3; i++) x.fillText("scratch", i * s * 3.7 + (r % 2) * s * 1.85, r * s * 0.98);
+  for (let i = 0; i < (W * H) / 130; i++) { x.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.25)" : "rgba(40,42,50,.16)"; x.fillRect(Math.random() * W, Math.random() * H, 1, 1); }
+  left = new Set(Array.from({ length: GRID * GRID }, (_, i) => i)); done = 0; bits = []; again.hidden = true; canvas.style.pointerEvents = ""; canvas.style.opacity = 1; start = performance.now() + 700; hand = null;
+}
+function scratch(ax, ay, bx, by, crumbs = true) {
+  x.globalCompositeOperation = "destination-out"; x.lineCap = "round";
+  const R = Math.min(W, H) * 0.062, d = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / d, ny = (bx - ax) / d;
+  for (let i = 0; i < 9; i++) {                    // a nail isn't a brush: nine uneven hairs, so the edge is torn
+    const o = (i / 8 - 0.5) * 2 * R + (Math.random() - 0.5) * 6; x.lineWidth = R * (0.22 + Math.random() * 0.34); x.beginPath(); x.moveTo(ax + nx * o, ay + ny * o); x.lineTo(bx + nx * o + (Math.random() - 0.5) * 4, by + ny * o + (Math.random() - 0.5) * 4); x.stroke();
+  }
+  for (let t = 0; t <= 1; t += 0.25) { const px = ax + (bx - ax) * t, py = ay + (by - ay) * t; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) left.delete(Math.floor(((py + j * R * 0.7) / H) * GRID) * GRID + Math.floor(((px + i * R * 0.7) / W) * GRID)); }
+  if (crumbs && !calm) for (let i = 0; i < Math.min(7, d / 5); i++) bits.push({ x: bx + (Math.random() - 0.5) * R * 2, y: by + (Math.random() - 0.5) * R, vx: (bx - ax) * 5 + (Math.random() - 0.5) * 160, vy: (by - ay) * 4 - Math.random() * 180, a: Math.random() * 6, s: 2 + Math.random() * 7, w: (Math.random() - 0.5) * 14 });
+  if (!done && left.size < GRID * GRID * 0.42) finish();
+}
+function finish() { done = performance.now(); again.hidden = false; canvas.style.pointerEvents = "none"; canvas.setAttribute("aria-label", "Uncovered: " + under.innerText.replace(/\s+/g, " ")); navigator.vibrate?.(18); }
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(33, now - last) / 1000; last = now;
+  if (!seen) return;
+  if (auto(now) && now > start) {                  // the demo hand goes across in zigzag
+    if (!done) { const t = (now - start) / 3600, px = W * (0.5 + Math.sin(t * 30) * 0.43), py = H * (0.12 + t * 0.8); if (hand) scratch(hand[0], hand[1], px, py); hand = [px, py]; }
+    else if (now - done > 3200) fresh();
+  }
+  tilt += (want - tilt) * 0.06; if (auto(now)) want = 0.5 + Math.sin(now / 1500) * 0.5;
+  c.clearRect(0, 0, W, H); if (done) canvas.style.opacity = calm ? 0 : Math.max(0, 1 - (now - done) / 700);
+  c.globalCompositeOperation = "source-over"; c.drawImage(cover, 0, 0, W, H);
+  c.globalCompositeOperation = "source-atop";      // light on the foil only, and it moves with the pointer
+  const m = (tilt * 1.8 - 0.4) * W, g = c.createLinearGradient(m - W * 0.55, 0, m + W * 0.55, H * 0.5); g.addColorStop(0, "rgba(20,22,30,.26)"); g.addColorStop(0.42, "rgba(255,255,255,.05)"); g.addColorStop(0.5, "rgba(255,255,255,.72)"); g.addColorStop(0.58, "rgba(255,255,255,.05)"); g.addColorStop(1, "rgba(20,22,30,.26)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = "source-over";
+  bits = bits.filter((b) => { b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.scale(1, Math.abs(Math.cos(b.a * 1.7)) + 0.15); c.fillStyle = Math.sin(b.a * 2) > 0 ? "#e8e9ec" : "#8f9197"; c.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * 0.66); c.restore(); return b.y < H + 20; });
+}
+document.fonts.load('700 80px "Special Gothic"').catch(() => {}).then(() => { fresh(); addEventListener("resize", fresh); requestAnimationFrame(frame); });
+let down = false;
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); down = true; lx = e.clientX; ly = e.clientY; scratch(lx, ly, lx + 1, ly); idle = 1e12; });
+canvas.addEventListener("pointermove", (e) => { want = e.clientX / W; if (!down) return; if (Math.hypot(e.clientX - lx, e.clientY - ly) > 3) { scratch(lx, ly, e.clientX, e.clientY); lx = e.clientX; ly = e.clientY; } });
+["pointerup", "pointercancel"].forEach((n) => canvas.addEventListener(n, () => { down = false; idle = performance.now() + 6000; hand = null; start = performance.now() + 6000; }));
+canvas.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!done) finish(); idle = performance.now() + 8000; again.focus(); } });
+again.onclick = () => { fresh(); idle = performance.now() + 5000; start = idle; canvas.setAttribute("aria-label", "Scratch card. Press Enter to uncover it."); };
+</script>
+</html>

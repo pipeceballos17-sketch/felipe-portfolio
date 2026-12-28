@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halftone lens</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#f1efe9;color:#111;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}canvas{cursor:none}
+</style>
+
+<canvas role="img" aria-label="A photo of the Golden Gate Bridge printed in dots. Around the pointer it becomes a colour photo."></canvas>
+
+<script>
+const FRAG = `
+precision highp float;
+uniform sampler2D img; uniform vec2 res, size, mouse; uniform float k, r;
+vec3 photo(vec2 p) {
+  vec2 s = res / size; float f = max(s.x, s.y);
+  vec2 uv = p / (size * f) + (1. - res / (size * f)) * vec2(.12, .5);
+  return texture2D(img, clamp(uv, 0., 1.)).rgb;
+}
+void main() {
+  vec2 p = gl_FragCoord.xy;
+  float cell = max(7.5 * k, res.x / 96.);
+  mat2 turn = mat2(.7071, .7071, -.7071, .7071);                 // the screen sits at 45 degrees
+  vec2 g = turn * p / cell, id = floor(g) + .5, d = g - id;
+  vec2 centre = id * cell * turn;
+  float dist = length(d), soft = .75 / cell * 1.4;
+  float light = dot(photo(centre), vec3(.3, .59, .11));
+  light = smoothstep(.12, .86, light);
+  float dot_ = sqrt(1. - light) * .74;
+  vec3 c = mix(vec3(.945, .937, .914), vec3(.055), smoothstep(dot_ + soft, dot_ - soft, dist));
+  float near = 1. - smoothstep(r * .5, r, length(centre - mouse));
+  float hole = near * .8;                                        // each dot opens on its own
+  c = mix(c, photo(p), smoothstep(hole + soft, hole - soft, dist) * step(.001, near));
+  gl_FragColor = vec4(c, 1.);
+}`;
+const canvas = document.querySelector("canvas");
+const gl = canvas.getContext("webgl");
+const program = gl.createProgram();
+for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, FRAG]]) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  gl.attachShader(program, s);
+}
+gl.linkProgram(program); gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
+const U = (n) => gl.getUniformLocation(program, n);
+function resize() {
+  const k = Math.min(devicePixelRatio, 1.75);
+  canvas.width = innerWidth * k; canvas.height = innerHeight * k;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+addEventListener("resize", resize); resize();
+function texture(source) {
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+}
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+let x = 0.5, y = 0.5, tx = 0.5, ty = 0.5, r = 0, press = 0;
+const photo = new Image();
+photo.onload = () => { texture(photo); gl.uniform2f(U("size"), photo.width, photo.height); requestAnimationFrame(frame); };
+photo.src = "photo.webp";
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!seen) return;
+  if (auto(now)) { tx = 0.5 + Math.cos(now / 1900) * 0.27; ty = 0.5 + Math.sin(now / 1300) * 0.2; }
+  x += (tx - x) * 0.11; y += (ty - y) * 0.11;
+  r += ((press ? 1.5 : 0.36) - r) * 0.08;                        // press and the whole photo comes back
+  const k = canvas.width / innerWidth;
+  gl.uniform2f(U("res"), canvas.width, canvas.height);
+  gl.uniform2f(U("mouse"), x * canvas.width, (1 - y) * canvas.height);
+  gl.uniform1f(U("k"), k);
+  gl.uniform1f(U("r"), r * Math.min(canvas.width, canvas.height * 1.4));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+canvas.addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; idle = performance.now() + 2500; });
+canvas.addEventListener("pointerdown", (e) => { press = 1; tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; idle = performance.now() + 2500; });
+["pointerup", "pointercancel", "pointerleave"].forEach((n) => canvas.addEventListener(n, () => (press = 0)));
+</script>
+</html>

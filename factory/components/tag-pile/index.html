@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pile of tags</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#ece9e1;color:#111;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+</style>
+
+<canvas aria-hidden="true"></canvas>
+<div class="sr" role="group" aria-label="Tags"></div>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const canvas = document.querySelector("canvas"), c = canvas.getContext("2d"), list = document.querySelector(".sr");
+let W, H;
+function resize() { const k = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; canvas.width = W * k; canvas.height = H * k; c.setTransform(k, 0, 0, k, 0, 0); }
+addEventListener("resize", resize); resize();
+const TAGS = [["Brand", "#e4371b", "#fff"], ["Product", "#111", "#fff"], ["Motion", "#ffd21f", "#111"], ["3D", "#2457ff", "#fff"], ["Web", "#fff", "#111"], ["Strategy", "#0f7a4f", "#fff"], ["Photo", "#f5a8c5", "#111"], ["Type", "#111", "#fff"], ["Packaging", "#f08947", "#111"], ["Code", "#b9d8ff", "#111"], ["Icons", "#ffd21f", "#111"], ["Naming", "#e4371b", "#fff"]];
+let S = 50, tags = [], held = null, last = 0, shake = 0;
+// A tag is a row of circles joined together. Circles only have to ask one thing: are we too close?
+function build() {
+  S = Math.min(W * 0.115, H * 0.105); c.font = `600 ${S * 0.62}px "Special Gothic", Arial, sans-serif`;
+  tags = TAGS.map(([text, bg, ink], i) => { const w = Math.max(S * 1.5, c.measureText(text).width + S * 1.02), n = Math.max(2, Math.ceil(w / (S * 0.55))); return { text, bg, ink, w, r: S / 2, n, x: W * (0.2 + ((i * 0.37) % 0.6)), y: -S * 1.7 * i - S, a: ((i * 1.7) % 1) - 0.5, vx: 0, vy: 0, va: 0, m: w * S, I: (w * S * (w * w + S * S)) / 12, on: list.children[i]?.getAttribute("aria-pressed") === "true" }; });
+}
+const spots = (t) => Array.from({ length: t.n }, (_, i) => { const d = (i / (t.n - 1) - 0.5) * (t.w - S); return [t.x + Math.cos(t.a) * d, t.y + Math.sin(t.a) * d]; });
+function hit(a, b, px, py, nx, ny, deep) {          // push two tags apart at one point, with friction. b can be a wall
+  const ax = px - a.x, ay = py - a.y, bx = b ? px - b.x : 0, by = b ? py - b.y : 0;
+  const rvx = (b ? b.vx - b.va * by : 0) - (a.vx - a.va * ay), rvy = (b ? b.vy + b.va * bx : 0) - (a.vy + a.va * ax), vn = rvx * nx + rvy * ny;
+  const ca = ax * ny - ay * nx, cb = bx * ny - by * nx, im = 1 / a.m + (b ? 1 / b.m : 0), k = im + (ca * ca) / a.I + (b ? (cb * cb) / b.I : 0);
+  const j = vn < 0 ? (-(1 + (vn < -160 ? 0.28 : 0)) * vn) / k : 0, tx = -ny, ty = nx, vt = rvx * tx + rvy * ty, f = Math.max(-j * 0.45, Math.min(j * 0.45, -vt / (im * 2)));
+  const ix = nx * j + tx * f, iy = ny * j + ty * f;
+  a.vx -= ix / a.m; a.vy -= iy / a.m; a.va -= (ax * iy - ay * ix) / a.I;
+  if (b) { b.vx += ix / b.m; b.vy += iy / b.m; b.va += (bx * iy - by * ix) / b.I; }
+  const fix = (Math.max(0, deep - 0.4) * 0.32) / im; a.x -= (nx * fix) / a.m; a.y -= (ny * fix) / a.m; if (b) { b.x += (nx * fix) / b.m; b.y += (ny * fix) / b.m; }
+}
+function physics(dt) {
+  for (const t of tags) {
+    t.vy += 2300 * dt;
+    if (held && held.t === t) {                    // held by the point that was grabbed, so it hangs from there
+      const gx = Math.cos(t.a) * held.lx - Math.sin(t.a) * held.ly, gy = Math.sin(t.a) * held.lx + Math.cos(t.a) * held.ly;
+      const fx = (held.x - t.x - gx) * 420 - (t.vx - t.va * gy) * 34, fy = (held.y - t.y - gy) * 420 - (t.vy + t.va * gx) * 34 - 2300;
+      t.vx += fx * dt; t.vy += fy * dt; t.va += (((gx * fy - gy * fx) * t.m) / t.I) * dt * 0.5; t.va *= 0.97;
+    }
+    t.vx *= 0.999; t.va *= 0.995; t.x += t.vx * dt; t.y += t.vy * dt; t.a += t.va * dt;
+  }
+  for (let k = 0; k < 5; k++) {
+    const p = tags.map(spots);
+    for (let i = 0; i < tags.length; i++) {
+      const a = tags[i];
+      for (const [x, y] of p[i]) { if (y + a.r > H) hit(a, null, x, H, 0, 1, y + a.r - H); if (x - a.r < 0) hit(a, null, 0, y, -1, 0, a.r - x); if (x + a.r > W) hit(a, null, W, y, 1, 0, x + a.r - W); }
+      for (let j = i + 1; j < tags.length; j++) {
+        const b = tags[j]; if (Math.hypot(a.x - b.x, a.y - b.y) > (a.w + b.w) / 2) continue;
+        let best = null, far = S;
+        for (const u of p[i]) for (const w of p[j]) { const d = Math.hypot(w[0] - u[0], w[1] - u[1]); if (d < far) { far = d; best = [u, w]; } }
+        if (best) { const [u, w] = best, d = far || 1, nx = (w[0] - u[0]) / d, ny = (w[1] - u[1]) / d; hit(a, b, (u[0] + w[0]) / 2, (u[1] + w[1]) / 2, nx, ny, S - far); }
+      }
+    }
+  }
+}
+function draw() {
+  c.fillStyle = "#ece9e1"; c.fillRect(0, 0, W, H); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `600 ${S * 0.62}px "Special Gothic", Arial, sans-serif`; c.letterSpacing = -S * 0.012 + "px";
+  for (const t of tags) {
+    c.save(); c.translate(t.x, t.y); c.rotate(t.a); c.beginPath(); c.roundRect(-t.w / 2, -S / 2, t.w, S, S / 2); c.fillStyle = t.bg; c.fill();
+    if (t.on) { c.lineWidth = S * 0.09; c.strokeStyle = "#111"; c.stroke(); c.lineWidth = S * 0.045; c.strokeStyle = "#ece9e1"; c.beginPath(); c.roundRect(-t.w / 2 + S * 0.09, -S / 2 + S * 0.09, t.w - S * 0.18, S * 0.82, S * 0.41); c.stroke(); }
+    c.fillStyle = t.ink; c.fillText(t.text, 0, S * 0.045); c.restore();
+  }
+}
+let left = 0, next = 5200, awake = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(50, now - last); last = now;
+  if (!seen) return;
+  if (auto(now) && now > next && !held) { const n = Math.floor(Math.random() * tags.length); tags.forEach((t, i) => { t.vy -= 500 + Math.random() * 900 + (i === n ? 500 : 0); t.vx += (Math.random() - 0.5) * 900; t.va += (Math.random() - 0.5) * 9; }); next = now + 5200; }
+  for (left += dt; left > 8; left -= 8) if (!calm || held || now < awake) physics(0.008);
+  draw();
+}
+TAGS.forEach(([text], i) => { const b = list.appendChild(document.createElement("button")); b.textContent = text; b.setAttribute("aria-pressed", false); b.onclick = () => pick(i); });
+function pick(i) { const t = tags[i]; t.on = !t.on; list.children[i].setAttribute("aria-pressed", t.on); if (!calm) { t.vy -= 520; t.va += (Math.random() - 0.5) * 5; } }
+document.fonts.load('600 40px "Special Gothic"').catch(() => {}).then(() => { build(); if (calm) for (let i = 0; i < 900; i++) physics(0.008); addEventListener("resize", build); requestAnimationFrame(frame); });
+canvas.addEventListener("pointerdown", (e) => {
+  const i = tags.findLastIndex((t) => spots(t).some(([x, y]) => Math.hypot(x - e.clientX, y - e.clientY) < S * 0.62)); if (i < 0) return;
+  canvas.setPointerCapture(e.pointerId); const t = tags[i], dx = e.clientX - t.x, dy = e.clientY - t.y;
+  held = { t, i, x: e.clientX, y: e.clientY, lx: Math.cos(t.a) * dx + Math.sin(t.a) * dy, ly: -Math.sin(t.a) * dx + Math.cos(t.a) * dy, moved: 0 }; idle = 1e12;
+});
+canvas.addEventListener("pointermove", (e) => { if (held) { held.moved += Math.hypot(e.clientX - held.x, e.clientY - held.y); held.x = e.clientX; held.y = e.clientY; } });
+const drop = () => { if (!held) return; if (held.moved < 6) pick(held.i); held = null; idle = next = performance.now() + 5000; awake = performance.now() + 2500; };
+canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
+</script>
+</html>

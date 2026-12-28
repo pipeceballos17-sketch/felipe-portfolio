@@ -1,0 +1,13 @@
+{
+  "name": "Halftone lens",
+  "line": "The print turns back into the photo",
+  "made": "WebGL",
+  "bg": "#f1efe9",
+  "ink": "#111",
+  "refs": [
+    {
+      "name": "21st.dev",
+      "url": "https://21st.dev/community/components"
+    }
+  ]
+}

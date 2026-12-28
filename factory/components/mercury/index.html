@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mercury</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#c9c9c6;color:#111;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}canvas{cursor:none;touch-action:pan-y}
+</style>
+
+<canvas role="img" aria-label="A drawn face made of liquid metal. It pulls towards the pointer."></canvas>
+
+<script>
+const FRAG = `
+precision highp float;
+uniform sampler2D img; uniform vec2 res; uniform vec3 blobs[9]; uniform float t, k;
+float field(vec2 p) {
+  vec2 q = p + vec2(sin(p.y / (90. * k) + t * 1.1), cos(p.x / (80. * k) + t * .9)) * 3.5 * k;     // the drawing is never quite still
+  float f = texture2D(img, q / res).r;
+  for (int i = 0; i < 9; i++) { vec2 d = p - blobs[i].xy; f += exp(-dot(d, d) / (blobs[i].z * blobs[i].z) * .69) * step(.5, blobs[i].z); }
+  return f;
+}
+vec3 room(vec3 r) {                                              // a studio: bright ceiling, dark floor, two strip lights
+  float y = r.y * .5 + .5;
+  vec3 c = mix(vec3(.05), vec3(.62), smoothstep(.32, .62, y));
+  c = mix(c, vec3(.02), smoothstep(.05, .0, abs(y - .47)));
+  c += 1.1 * smoothstep(.17, .1, abs(r.x + .45 - r.y * .25)) * smoothstep(-.1, .3, r.y);
+  c += .8 * smoothstep(.08, .03, abs(r.x - .62)) * smoothstep(-.5, .1, r.y);
+  return c + .25 * smoothstep(.8, 1., y);
+}
+void main() {
+  vec2 p = gl_FragCoord.xy; float e = 1.5 * k, f = field(p);
+  vec3 ground = vec3(.80, .80, .785);
+  float shadow = smoothstep(.2, .9, field(p + vec2(-9., 13.) * k));
+  vec3 c = ground * (1. - .42 * shadow);
+  float inside = smoothstep(.47, .53, f);
+  if (inside > 0.) {
+    vec2 g = vec2(field(p + vec2(e, 0.)) - field(p - vec2(e, 0.)), field(p + vec2(0., e)) - field(p - vec2(0., e))) / (2. * e);
+    float h = clamp((f - .5) / .5, 0., 1.);
+    float slope = sqrt(1. - pow(min(h, 1.), .8));                 // round at the edge, flat on top
+    vec2 dir = g / (length(g) + .0006);
+    vec3 n = normalize(vec3(-dir * slope * 1.15, .42 + h * .6));
+    n.xy += .05 * vec2(sin(p.y / (22. * k) + t), cos(p.x / (26. * k) - t));
+    vec3 r = reflect(vec3(0., 0., -1.), normalize(n));
+    vec3 m = room(r);
+    m = mix(m, vec3(.96), pow(1. - clamp(n.z, 0., 1.), 4.) * .25);
+    c = mix(c, m, inside);
+  }
+  gl_FragColor = vec4(c, 1.);
+}`;
+const canvas = document.querySelector("canvas");
+const gl = canvas.getContext("webgl");
+const program = gl.createProgram();
+for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, FRAG]]) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  gl.attachShader(program, s);
+}
+gl.linkProgram(program); gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
+const U = (n) => gl.getUniformLocation(program, n);
+function resize() {
+  const k = Math.min(devicePixelRatio, 1.75);
+  canvas.width = innerWidth * k; canvas.height = innerHeight * k;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+addEventListener("resize", resize); resize();
+function texture(source) {
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+}
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const FACE = "M135.6 203.6C135.6 197.2 135.9 190.9 135.6 184.5C135.2 178.6 134.1 172.6 133.4 166.7C132.8 161.9 132.4 157.1 131.9 152.2C131.2 146.3 130.6 140.4 129.9 134.5C129.5 130.2 129.3 125.9 128.5 121.6C127.6 116.7 126.0 111.9 124.8 107.1C123.7 102.5 122.9 97.8 121.8 93.1C120.9 89.4 119.5 85.7 118.8 81.9C117.6 75.6 116.6 69.3 115.9 63.0C115.4 58.9 115.1 54.8 115.4 50.7C115.8 46.4 116.8 42.2 117.9 38.0C118.2 36.9 119.5 35.8 120.6 35.2C123.9 33.6 127.1 31.9 131.2 32.1C144.3 32.6 157.5 32.7 170.6 33.0C172.0 33.1 173.4 33.3 174.8 33.4C182.7 33.8 190.6 34.2 198.4 34.7C201.7 34.9 205.0 35.1 208.2 35.4C208.7 35.4 209.4 35.9 209.4 36.1C209.4 36.6 209.1 37.3 208.7 37.7C206.6 39.3 204.9 41.7 201.6 41.2C200.6 41.0 199.6 42.4 198.5 42.7C190.0 45.1 181.5 44.1 172.9 43.4C168.8 43.1 164.7 43.7 160.5 43.5C155.4 43.4 150.3 42.9 145.1 42.5C142.0 42.3 138.8 42.0 135.6 41.8C131.0 41.4 127.6 43.7 127.3 48.3C127.0 53.3 127.1 58.4 127.5 63.4C128.1 72.7 130.5 81.7 132.8 90.7C134.1 95.4 134.6 100.2 135.6 105.0C136.5 109.5 137.8 114.0 138.8 118.6C139.5 121.4 140.2 124.2 140.5 127.1C141.4 134.5 142.0 141.9 142.8 149.3C143.7 157.2 144.9 165.1 145.4 173.0C146.1 184.5 146.5 196.0 146.4 207.5C146.4 211.9 145.4 216.4 143.9 220.5C142.8 223.3 140.0 225.3 138.0 227.8C136.8 229.2 135.8 230.7 134.6 232.2C134.2 232.7 133.7 233.0 133.1 233.4C128.7 236.0 123.6 235.7 118.9 236.8C113.9 237.8 110.1 234.9 106.1 233.1C105.4 232.8 105.0 230.6 105.4 229.6C106.0 228.0 105.6 225.2 109.0 225.8C111.7 226.4 114.5 226.4 117.2 226.9C121.7 227.8 124.9 225.6 128.0 222.8C133.8 217.6 135.3 210.9 135.6 203.6ZM122.9 274.7C127.1 275.1 126.7 279.0 128.5 281.9C129.7 280.8 130.8 280.0 131.7 279.0C133.9 276.9 136.1 274.7 138.3 272.5C141.1 269.8 147.7 270.8 149.6 274.2C150.7 276.0 152.0 277.7 153.3 279.3C153.6 279.7 154.3 279.8 154.8 279.9C159.5 280.2 164.2 280.6 168.9 280.7C172.9 280.8 176.9 280.3 180.9 280.3C183.1 280.4 185.3 280.7 187.5 281.3C188.5 281.5 190.1 282.7 190.1 283.3C189.9 284.5 189.1 286.1 188.1 286.6C186.5 287.4 184.6 287.6 182.8 287.8C176.7 288.5 170.6 289.4 164.5 289.7C161.2 289.9 157.8 289.1 154.5 288.8C152.8 288.6 150.9 288.9 149.5 288.1C147.2 287.0 145.2 285.2 143.2 283.6C142.7 283.2 142.6 282.4 141.9 281.9C138.7 287.2 133.8 288.6 128.9 289.6C126.9 290.0 124.6 289.2 122.6 288.5C120.9 287.9 119.5 286.7 117.9 285.8C117.6 285.6 117.1 285.5 116.9 285.7C112.9 288.4 108.2 287.4 103.8 287.9C101.4 288.1 99.0 289.3 96.6 289.0C90.4 288.3 84.2 287.3 78.1 285.9C75.9 285.4 75.1 283.0 76.0 280.6C76.5 279.2 80.0 276.8 81.7 277.3C84.7 278.0 87.6 278.9 90.5 280.1C94.7 281.8 98.7 281.3 102.8 280.0C105.6 279.1 108.5 278.7 111.3 278.1C112.3 277.8 113.4 277.8 114.3 277.4C116.5 276.3 118.5 274.9 121.2 275.4C121.8 275.6 122.5 274.8 122.9 274.7ZM74.5 119.2C74.0 121.1 73.7 122.9 73.1 124.7C72.0 128.2 74.1 135.2 76.9 137.4C80.8 140.6 82.9 144.8 83.6 149.7C83.7 150.4 82.7 151.7 81.9 152.1C78.1 154.0 73.9 155.1 69.8 153.4C65.1 151.6 61.6 148.4 58.9 143.8C56.3 139.2 56.4 134.4 55.9 129.6C55.3 124.6 56.7 119.8 58.9 115.5C60.8 111.8 68.1 107.8 71.8 110.8C73.1 111.9 74.3 112.7 74.1 114.6C74.0 116.1 74.1 117.6 74.1 119.1C74.2 119.2 74.4 119.2 74.5 119.2ZM49.9 91.0C47.3 90.2 44.7 89.2 41.9 88.6C38.6 87.8 35.1 87.4 31.7 86.9C28.9 86.4 26.7 84.1 26.3 81.4C25.9 78.8 28.9 75.9 31.3 75.1C34.7 73.8 36.8 75.5 39.5 76.9C41.3 77.9 43.5 78.3 45.5 78.7C54.4 80.4 63.2 82.9 72.3 82.2C75.3 81.9 78.3 80.9 81.2 81.1C85.9 81.6 89.2 77.8 93.5 77.6C94.3 77.5 95.7 77.8 96.0 78.3C96.5 79.4 97.1 81.0 96.6 81.9C94.7 85.3 92.4 88.5 87.7 88.4C86.6 88.4 85.6 89.2 84.5 89.7C75.7 93.9 66.6 92.9 57.4 91.3C55.0 90.8 52.5 90.6 50.1 90.3C50.0 90.6 50.0 90.8 49.9 91.0ZM198.6 93.6C195.3 94.4 192.0 95.2 188.6 95.9C187.5 96.2 186.3 96.1 185.3 96.5C179.3 98.9 173.4 96.0 167.5 96.6C164.3 97.0 160.9 96.7 157.8 95.9C154.7 95.2 151.8 89.7 154.2 86.8C155.2 85.5 157.5 84.5 159.2 84.6C162.6 84.8 165.9 86.3 169.3 86.4C175.7 86.7 182.2 86.6 188.6 86.1C192.5 85.8 196.4 84.7 200.1 83.3C202.8 82.3 205.2 80.5 207.5 78.7C209.8 76.8 215.7 76.8 217.4 79.1C217.8 79.7 217.9 81.1 217.5 81.5C215.3 83.8 214.4 87.5 210.5 88.2C209.4 88.4 208.3 89.7 207.4 90.6C205.0 93.0 201.8 93.4 198.6 93.6ZM137.2 324.7C132.6 324.7 127.6 324.8 122.6 324.6C117.6 324.5 112.7 324.3 107.7 324.0C105.7 323.9 103.2 321.0 102.9 318.4C102.5 315.9 103.5 313.6 105.6 312.8C107.5 312.0 110.3 311.9 112.0 312.9C115.0 314.4 117.8 314.6 121.0 314.7C127.1 314.8 133.3 315.6 139.4 315.4C143.7 315.2 147.9 314.1 152.1 313.2C155.5 312.4 158.8 311.3 161.3 308.4C162.6 306.9 167.7 308.0 168.8 309.7C170.3 312.0 169.2 314.9 166.0 316.3C160.8 318.6 155.6 321.2 150.2 322.9C146.2 324.1 141.9 324.1 137.2 324.7Z";
+let k = 1;
+function drawing() {                                // the drawing, softened. The blur is what makes it a volume
+  k = canvas.width / innerWidth;
+  const W = canvas.width, H = canvas.height, a = document.createElement("canvas"), x = a.getContext("2d");
+  a.width = W; a.height = H; x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+  const s = Math.min((H * 0.8) / 293, (W * 0.72) / 192);
+  const art = (blur, extra, alpha) => { x.save(); x.globalAlpha = alpha; x.filter = `blur(${blur * s}px)`; x.translate(W / 2, H / 2); x.scale(s, s); x.translate(-122, -178.3); x.fillStyle = x.strokeStyle = "#fff"; x.lineWidth = extra; x.lineJoin = "round"; const f = new Path2D(FACE); x.stroke(f); x.fill(f); x.restore(); };
+  art(3.6, 7, 1);
+  texture(a);
+}
+addEventListener("resize", drawing);
+let blobs = Array.from({ length: 9 }, (_, i) => ({ x: innerWidth / 2, y: innerHeight / 2, vx: 0, vy: 0, r: i ? 9 + ((i * 7) % 11) : 30 }));
+let tx = innerWidth * 0.7, ty = innerHeight * 0.4;
+const flat = new Float32Array(27);
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!seen) return;
+  if (auto(now)) { tx = innerWidth * (0.5 + Math.cos(now / 1700) * 0.24); ty = innerHeight * (0.5 + Math.sin(now / 1150) * 0.3); }
+  blobs.forEach((b, i) => {                         // one big drop follows the pointer, eight small ones follow it late
+    const g = i ? { x: blobs[0].x + Math.cos(now / 700 + i * 2.4) * (34 + i * 7), y: blobs[0].y + Math.sin(now / 820 + i * 1.7) * (30 + i * 6) } : { x: tx, y: ty };
+    const pull = i ? 0.02 + (i % 4) * 0.007 : 0.035;
+    b.vx = (b.vx + (g.x - b.x) * pull) * 0.8; b.vy = (b.vy + (g.y - b.y) * pull) * 0.8;
+    if (calm && idle === 0) { b.x = -999; } else { b.x += b.vx; b.y += b.vy; }
+    flat.set([b.x * k, canvas.height - b.y * k, b.r * k], i * 3);
+  });
+  gl.uniform2f(U("res"), canvas.width, canvas.height); gl.uniform3fv(U("blobs"), flat);
+  gl.uniform1f(U("t"), calm ? 0 : now / 1000); gl.uniform1f(U("k"), k);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+drawing(); requestAnimationFrame(frame);
+const move = (e) => { if (calm && idle === 0) blobs.forEach((b) => { b.x = e.clientX; b.y = e.clientY; }); tx = e.clientX; ty = e.clientY; idle = performance.now() + 2500; };
+canvas.addEventListener("pointermove", move); canvas.addEventListener("pointerdown", move);
+</script>
+</html>

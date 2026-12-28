@@ -351,7 +351,7 @@ def page(title, desc, body, og, cls=""):
 <a class="skip" href="#main" data-es="Ir al contenido">Skip to content</a>
 <header class="nav" id="nav">
 <a class="nav__logo" href="index.html" aria-label="Felipe Ceballos">{EYE}<span>Felipe Ceballos</span></a>
-<nav aria-label="Main">{t("a", ("Work", "Trabajo"), extra=' href="index.html#work"')}{t("a", ("About", "Sobre mí"), extra=' href="index.html#about"')}{t("a", ("Let's talk", "Hablemos"), "nav__talk", ' href="#contact"')}
+<nav aria-label="Main">{t("a", ("Work", "Trabajo"), extra=' href="index.html#work"')}<a href="factory/index.html">Factory</a>{t("a", ("About", "Sobre mí"), "nav__about", ' href="index.html#about"')}{t("a", ("Let's talk", "Hablemos"), "nav__talk", ' href="#contact"')}
 <button class="nav__lang" type="button" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main id="main">

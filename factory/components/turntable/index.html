@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turntable</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#efefef;color:#111;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
+</style>
+
+<canvas role="slider" tabindex="0" aria-label="Rotate the product" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const N = 60, canvas = document.querySelector("canvas"), c = canvas.getContext("2d");
+const frames = Array.from({ length: N }, (_, i) => { const m = new Image(); m.src = `frames/${String(i).padStart(2, "0")}.webp`; return m; });
+let a = 8, v = 0, held = null, drawn = -1, last = 0;       // a: which frame, with decimals
+
+function draw() {
+  const i = ((Math.round(a) % N) + N) % N, m = frames[i];
+  if (i === drawn || !m.complete || !m.naturalWidth) return;
+  drawn = i;
+  const W = canvas.width, H = canvas.height, s = Math.max(W / m.width, H / m.height);
+  c.imageSmoothingQuality = "high";
+  c.drawImage(m, (W - m.width * s) / 2, (H - m.height * s) * 0.62, m.width * s, m.height * s);
+  canvas.setAttribute("aria-valuenow", Math.round((i / N) * 360));
+}
+function resize() { const k = Math.min(2, devicePixelRatio); canvas.width = innerWidth * k; canvas.height = innerHeight * k; drawn = -1; }
+addEventListener("resize", resize); resize();
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(40, now - last); last = now;
+  if (!seen) return;
+  if (!held) {
+    const rest = auto(now) ? 0.0085 : 0;                   // frames per ms when nobody touches it
+    v += (rest - v) * (1 - Math.exp(-dt / 620)); a += v * dt;
+  }
+  draw();
+}
+requestAnimationFrame(frame);
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); held = { x: e.clientX, t: e.timeStamp }; v = 0; });
+canvas.addEventListener("pointermove", (e) => {
+  if (!held) return;
+  const d = ((e.clientX - held.x) / innerWidth) * N * 0.8, dt = Math.max(4, e.timeStamp - held.t);
+  a += d; v = v * 0.6 + (d / dt) * 0.4; held = { x: e.clientX, t: e.timeStamp };
+});
+const drop = (e) => { if (!held) return; if (e.timeStamp - held.t > 80) v = 0; held = null; idle = performance.now() + 2600; if (calm) v = 0; };
+canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
+canvas.addEventListener("keydown", (e) => { const d = { ArrowRight: 2, ArrowLeft: -2 }[e.key]; if (d) { e.preventDefault(); a += d; v = 0; idle = performance.now() + 2600; } });
+</script>
+</html>

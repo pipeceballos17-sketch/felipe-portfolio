@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Split-flap board</title>
+<style>
+@font-face{font-family:"Special Gothic";src:url(../../assets/special-gothic.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#141414;color:#f2efe6;font:500 18px/1.2 "Special Gothic",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:12px}
+body{display:grid;place-items:center;background:#141414}
+.board{display:grid;gap:clamp(5px,.8vw,12px);cursor:text}
+.row{display:flex;gap:clamp(2px,.35vw,5px)}
+.flap{position:relative;width:min(7.9vw,17vh);height:min(12.2vw,26vh);font-size:min(10.4vw,22vh);font-weight:600;line-height:min(12.2vw,26vh);text-align:center;perspective:400px;color:#f2efe6}
+.flap i{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#262625;font-style:normal;backface-visibility:hidden}
+.flap .t{top:0;border-radius:.09em .09em 0 0;transform-origin:50% 100%}
+.flap .b{bottom:0;border-radius:0 0 .09em .09em;transform-origin:50% 0;background:#2b2b2a}
+.flap .b span{display:block;margin-top:-100%;transform:translateY(0)}
+.flap i span{position:absolute;left:0;right:0;height:200%}
+.flap .t span{top:0}.flap .b span{top:-100%;margin:0}
+.flap::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:#0b0b0b;z-index:5}
+.flap .turn{z-index:3}
+input{position:fixed;left:50%;bottom:8px;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
+</style>
+
+<div class="board" role="img" aria-label="Split-flap board"></div>
+<input aria-label="Write on the board" maxlength="33" autocapitalize="characters" autocomplete="off" spellcheck="false">
+
+<script>
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seen = true, idle = 0;                       // idle: when the demo may move by itself again
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.body);
+const auto = (now) => !calm && now > idle;
+
+const COLS = 11, ROWS = 3, SET = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:-!?";
+const SAYS = [["ON TIME", "BOGOTA 0641", "GATE 12"], ["TYPE HERE", "PRESS ENTER", "SEE IT TURN"], ["DELAYED", "HAVE A", "COFFEE"], ["LAST CALL", "MAKE", "SOMETHING"]];
+const board = document.querySelector(".board"), input = document.querySelector("input"), cells = [];
+for (let r = 0; r < ROWS; r++) {
+  const row = board.appendChild(document.createElement("div")); row.className = "row";
+  for (let k = 0; k < COLS; k++) {
+    const el = row.appendChild(document.createElement("div")); el.className = "flap";
+    el.innerHTML = '<i class="t"><span></span></i><i class="b"><span></span></i><i class="t turn"><span></span></i><i class="b turn"><span></span></i>';
+    const [top, bottom, fall, land] = el.children;
+    land.style.transform = "rotateX(90deg)"; fall.style.transform = "rotateX(-90deg)";
+    cells.push({ at: 0, to: 0, busy: false, top, bottom, fall, land, wait: 0 });
+  }
+}
+const put = (el, i) => (el.firstChild.textContent = SET[i]);
+async function turn(c) {                          // one card falls: the old top half goes down, the new bottom half lands
+  if (c.busy) return; c.busy = true;
+  await new Promise((r) => setTimeout(r, c.wait)); c.wait = 0;
+  while (c.at !== c.to) {
+    const next = (c.at + 1) % SET.length, left = (c.to - next + SET.length) % SET.length;
+    const ms = left > 3 ? 17 : 46 + (3 - left) * 26;       // it slows down for the last cards
+    put(c.fall, c.at); put(c.top, next); put(c.land, next);
+    await c.fall.animate([{ transform: "rotateX(0)", filter: "brightness(1)" }, { transform: "rotateX(-90deg)", filter: "brightness(.45)" }], { duration: ms, easing: "ease-in" }).finished;
+    await c.land.animate([{ transform: "rotateX(90deg)", filter: "brightness(1.5)" }, { transform: "rotateX(0)", filter: "brightness(1)" }], { duration: ms, easing: left ? "linear" : "cubic-bezier(.3,1.7,.5,1)" }).finished;
+    put(c.bottom, next); c.at = next;
+  }
+  c.busy = false;
+}
+function show(lines) {
+  board.setAttribute("aria-label", "Split-flap board: " + lines.join(", ").toLowerCase());
+  cells.forEach((c, i) => {
+    const r = Math.floor(i / COLS), k = i % COLS;
+    c.to = Math.max(0, SET.indexOf((lines[r] || "")[k] || " "));
+    if (calm) { c.at = c.to; put(c.top, c.at); put(c.bottom, c.at); }
+    else { if (!c.busy) c.wait = k * 34 + r * 90; turn(c); }
+  });
+}
+function wrap(text) {                             // whole words when they fit
+  const out = [""];
+  for (let w of text.toUpperCase().split(" ")) {
+    const l = out[out.length - 1];
+    if ((l + " " + w).trim().length <= COLS) out[out.length - 1] = l ? l + " " + w : w;
+    else { while (w.length > COLS) { out.push(w.slice(0, COLS)); w = w.slice(COLS); } out.push(w); }
+  }
+  return out.slice(out[0] ? 0 : 1, ROWS + (out[0] ? 0 : 1));
+}
+let n = 0, next = 0;
+(function loop(now) {
+  requestAnimationFrame(loop);
+  if (seen && now > next && now > idle && (!calm || !n)) { show(SAYS[n++ % SAYS.length]); next = now + 6200; }
+})(0);
+board.onclick = () => input.focus();
+addEventListener("keydown", (e) => { if (document.activeElement !== input && e.key.length === 1 && !e.ctrlKey && !e.metaKey) input.focus(); });
+input.addEventListener("input", () => { idle = performance.now() + 12000; show(wrap(input.value)); });
+input.addEventListener("keydown", (e) => { if (e.key === "Enter") input.value = ""; });
+</script>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "Fluted glass",
+  "line": "A ribbed pane you slide over a photo",
+  "made": "WebGL",
+  "bg": "#0d100d",
+  "ink": "#fff",
+  "refs": [
+    {
+      "name": "21st.dev",
+      "url": "https://21st.dev/community/components"
+    }
+  ]
+}
