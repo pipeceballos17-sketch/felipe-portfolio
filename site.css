@@ -37,7 +37,7 @@ p,dd{text-wrap:pretty}
 .scribble--drag{position:absolute;right:calc(var(--pad) + 2vw);top:calc(100% + 6px);z-index:2;transform:rotate(4deg)}
 
 /* iPhone: every phone screen on the site sits in this one */
-.iphone{position:relative;display:block;aspect-ratio:428/900;border-radius:15.9%/7.55%;background:#101011;box-shadow:inset 0 0 0 1px #8d8a85,inset 0 0 0 3px #3b3a38,0 18px 40px rgba(0,0,0,.28)}
+.iphone{position:relative;display:block;aspect-ratio:428/900;border-radius:15.9%/7.55%;background:#101011;box-shadow:inset 0 0 0 1px #1f2023,inset 0 0 0 3px #17181a,0 18px 40px rgba(0,0,0,.28)}
 .iphone::before,.iphone::after{content:"";position:absolute;width:.85%;background:linear-gradient(#55534f,#55534f) 0 0/100% 17% no-repeat,linear-gradient(#55534f,#55534f) 0 41%/100% 27% no-repeat,linear-gradient(#55534f,#55534f) 0 100%/100% 27% no-repeat;left:-.75%;top:17%;height:23%}
 .iphone::after{left:auto;right:-.75%;top:27%;height:11.5%;background:#55534f}
 .iphone__screen{position:absolute;inset:1.45% 3.04%;border-radius:13.7%/6.3%;overflow:hidden;background:var(--sb,#000);container-type:size}
@@ -60,7 +60,7 @@ p,dd{text-wrap:pretty}
 .shelf__track{display:flex;align-items:flex-end;width:max-content;will-change:transform;animation:up 1s var(--ease) both}
 .shelf__item{flex:none;margin-right:clamp(12px,1.6vw,26px);user-select:none;-webkit-user-drag:none}
 .shelf__item img{height:var(--h);width:auto;max-width:none;aspect-ratio:var(--r);border-radius:10px 10px 0 0;pointer-events:none;transition:transform .5s var(--ease);transform-origin:50% 100%}
-.shelf__item--phone .iphone{width:calc(var(--h)*.585);margin-bottom:calc(var(--h)*-.23);box-shadow:inset 0 0 0 1px #8d8a85,inset 0 0 0 3px #3b3a38;transition:transform .5s var(--ease);transform-origin:50% 100%}
+.shelf__item--phone .iphone{width:calc(var(--h)*.585);margin-bottom:calc(var(--h)*-.23);box-shadow:inset 0 0 0 1px #1f2023,inset 0 0 0 3px #17181a;transition:transform .5s var(--ease);transform-origin:50% 100%}
 .shelf__item--phone .iphone img{transition:none;transform:none!important}
 .shelf__item--wide img{height:calc(var(--h)*.86)}
 .shelf__item--photo img{height:calc(var(--h)*.66)}
@@ -111,8 +111,8 @@ p,dd{text-wrap:pretty}
 .about__photo{position:relative}
 .about__photo img{width:100%;border-radius:var(--rad)}
 .doodle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#fff}
-.doodle text{font:400 176px "Just Me Again",cursive;fill:currentColor;stroke:currentColor;stroke-width:4;stroke-linejoin:round}
-.doodle path{fill:none;stroke:currentColor;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.doodle text{font:400 210px "Just Me Again",cursive;fill:currentColor}
+.doodle path{fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:no-preference){
 .doodle text{clip-path:inset(-20% 100% -20% 0);transition:clip-path .5s .25s ease-out}
 .doodle path{stroke-dasharray:1 1.3;stroke-dashoffset:1.1;transition:stroke-dashoffset .3s .75s ease-in-out}

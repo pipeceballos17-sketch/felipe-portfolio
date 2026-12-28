@@ -313,7 +313,7 @@ def names(p):
 ARROW = '<svg class="arrow" viewBox="0 0 120 74"><path d="M4 9c38-7 74-5 77 5 3 11-58 9-55 20 3 9 45 2 74 27M82 62l20 1-3-20"/></svg>'
 
 # drawn over the About photo (same 1200x811 frame): the arrow points at Felipe
-DOODLE = '<svg class="doodle" viewBox="0 0 1200 811" aria-hidden="true"><filter id="chalk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".16 .4" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" result="d"/><feColorMatrix in="n" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -8 5.7" result="g"/><feComposite in="d" in2="g" operator="in"/></filter><g filter="url(#chalk)"><text x="858" y="226" transform="rotate(-14 858 226)">FELi</text><path pathLength="1" d="M932 256C896 298 858 334 818 368"/><path pathLength="1" d="M797 338C798 364 797 390 794 413C820 402 844 389 867 372"/></g></svg>'
+DOODLE = '<svg class="doodle" viewBox="0 0 1200 811" aria-hidden="true"><text x="846" y="222" transform="rotate(-8 846 222)">Feli</text><path pathLength="1" d="M944 252C912 306 872 346 812 378"/><path pathLength="1" d="M822 338C818 354 812 368 800 384C820 386 838 390 856 398"/></svg>'
 
 EYE = '''<svg class="eye" viewBox="0 0 56.4 46.5" aria-hidden="true"><g fill="currentColor"><path d="M56.3946 19.9946C56.3946 31.0374 43.7703 10.1933 28.1973 10.1933C12.6244 10.1933 0 31.0374 0 19.9946C0 8.95191 12.6244 0 28.1973 0C43.7703 0 56.3946 8.95191 56.3946 19.9946Z"/><path d="M0 26.448C0 15.4052 12.6244 36.2493 28.1973 36.2493C43.7703 36.2493 56.3946 15.4052 56.3946 26.448C56.3946 37.4907 43.7703 46.4426 28.1973 46.4426C12.6244 46.4426 0 37.4907 0 26.448Z"/><ellipse class="eye__pupil" cx="28.1973" cy="23.2" rx="10.9656" ry="8.29333"/></g></svg>'''
 
