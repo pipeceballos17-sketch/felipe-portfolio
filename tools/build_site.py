@@ -207,6 +207,17 @@ SITE = [
          lead=webs["Eira Barre"]["desc"],
          galleries=[dict(title=None, desc=None, kind="row", imgs=["v3/eira-0", "v3/eira-1"]), landing("Eira Barre")],
          live="https://eirabarre.com", media=("site", ["v3/eira-0"])),
+    dict(slug="f3li", title="F3LI", bg="#fc4fba", ink="#0a0a0a", disc=["web"], size=12, kind=SITEKIND,
+         line=("A photographer's private sale, as a virtual gallery", "La venta privada de un fotógrafo, como galería virtual"),
+         idea=("See the photo framed before you ask for it.", "Ver la foto enmarcada antes de pedirla."),
+         lead=("F3LI is the name Felipe Morris uses as a photographer. I designed and built this site from his PDF catalogue, in Spanish and English. The photos, the logo and the drawings are his.",
+               "F3LI es el nombre de Felipe Morris como fotógrafo. Diseñé y construí este sitio a partir de su catálogo en PDF, en español e inglés. Las fotos, el logo y los dibujos son de él."),
+         galleries=[
+             dict(title=("The entrance", "La entrada"), desc=("The staircase of type moves when you touch it. Further down, the photos rise at three speeds around the logo.", "La escalera de letras se mueve al tocarla. Más abajo, las fotos suben a tres velocidades alrededor del logo."), kind="row", imgs=["v3/f3li-0", "v3/f3li-1"]),
+             dict(title=("The gallery", "La galería"), desc=("39 photos, each with its reference number. In the virtual gallery you open one, change the frame and order it.", "39 fotos, cada una con su número de referencia. En la galería virtual abres una, cambias el marco y la pides."), kind="row", imgs=["v3/f3li-2", "v3/f3li-3"]),
+             dict(title=("The full site", "El sitio completo"), desc=None, kind="landing", imgs=["webs/f3li-web-full", "webs/f3li-web-mobile"], link="https://f3li.vercel.app"),
+         ],
+         live="https://f3li.vercel.app", media=("trio", ["v3/f3li-foto-1", "v3/f3li-0", "v3/f3li-foto-2"])),
     dict(slug="gotafria", title="Gota Fría", bg="#1d241c", ink="#f4f4f2", disc=["brand"], size=12,
          kind=("Class project, 2024", "Proyecto de clase, 2024"),
          line=("A mezcal brand with a twist", "Una marca de mezcal con un toque distinto"),
@@ -407,6 +418,8 @@ def page(title, desc, body, og, cls=""):
 </footer>
 <script src="site.js"></script>
 <script src="eye.js"></script>
+<script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 '''
