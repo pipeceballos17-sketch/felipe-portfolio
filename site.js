@@ -21,23 +21,11 @@
     try { localStorage.setItem("site-lang", next); } catch (e) {}
   });
 
-  /* ---------- The eye looks at the cursor and blinks on click ---------- */
-  const eye = document.querySelector(".eye");
-  if (!calm) {
-    addEventListener("pointermove", (e) => {
-      const r = eye.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy) || 1;
-      const k = Math.min(1, d / 260);
-      eye.style.setProperty("--ex", ((dx / d) * 9 * k).toFixed(2) + "px");
-      eye.style.setProperty("--ey", ((dy / d) * 3 * k).toFixed(2) + "px");
-    }, { passive: true });
-    addEventListener("pointerdown", () => {
-      eye.classList.add("is-blink");
-      setTimeout(() => eye.classList.remove("is-blink"), 130);
-    });
-  }
+  /* ---------- The bar becomes a glass pill when the page moves ---------- */
+  const nav = document.getElementById("nav");
+  const pill = () => nav.classList.toggle("is-pill", scrollY > 40);
+  addEventListener("scroll", pill, { passive: true });
+  pill();
 
   /* ---------- Shelf: drifts slowly, can be dragged, stops under the cursor ---------- */
   const shelf = document.getElementById("shelf");

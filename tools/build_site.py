@@ -93,7 +93,7 @@ SITE = [
                                           "Conservamos el óvalo que la gente ya conocía y volvimos el nombre un autógrafo, porque aquí cualquiera puede ser artista por un rato. La N termina en un micrófono.")),
          ],
          galleries=[
-             dict(title=("Identity on the table", "La identidad en la mesa"), desc=None, kind="row", imgs=["v3/nick-menu-bebidas-0", "v3/nick-menu-bebidas-3", "v3/nick-menu-comida-0", "v3/nick-menu-comida-1"]),
+             dict(title=("Identity on the table", "La identidad en la mesa"), desc=None, kind="phones", imgs=["v3/nick-menu-bebidas-0", "v3/nick-menu-bebidas-3", "v3/nick-menu-comida-0", "v3/nick-menu-comida-1"]),
              dict(title=None, desc=None, kind="row", imgs=["v3/nick-portavasos-0", "v3/nick-redes-grid", "v3/nick-portavasos-1"]),
              dict(title=("Brand manual", "Manual de marca"), desc=("Research, strategy, voice, identity and uses, in one page the bar can open on a phone.", "Investigación, estrategia, voz, identidad y usos, en una página que el bar puede abrir desde el celular."), kind="row", imgs=["v3/nick-manual-0", "v3/nick-manual-4"], link="https://nick-havana.vercel.app/marca/"),
              dict(title=("Website", "Sitio web"), desc=("The room is dark, a light turns on over the microphone, and the night starts.", "La sala está a oscuras, se prende una luz sobre el micrófono y empieza la noche."), kind="row", imgs=["v3/nick-0", "v3/nick-5"]),
@@ -282,16 +282,42 @@ def img(path, cls="", eager=False, alt=""):
     raise FileNotFoundError(path)
 
 
+def flat(path):  # the trimmed copy of a Glubuddy screen
+    name = path.split("/")[-1]
+    return f"v3/glu-{name}" if (ROOT / "assets/v3" / f"glu-{name}.webp").exists() else path
+
+
+def iphone(path, eager=False, alt="", scroll=False):
+    """A screen inside an iPhone. Screens without their own status bar move down and get one."""
+    path = flat(path)
+    f = next(ROOT / "assets" / (path + e) for e in (".webp", ".png") if (ROOT / "assets" / (path + e)).exists())
+    im = Image.open(f).convert("RGB")
+    w, h = im.size
+    bare = scroll or "/app2/" in path or "/glu-" in path or "nick-menu" in path
+    style, cls = "", "iphone"
+    if bare:
+        r, g, b = im.getpixel((w // 2, 3))
+        ink = "#fff" if r * .3 + g * .59 + b * .11 < 140 else "#111"
+        style, cls = f' style="--sb:rgb({r},{g},{b});--si:{ink}"', cls + " iphone--bar"
+        if scroll or w / h < .455:
+            cls += " iphone--scroll"
+    pic = img(path, eager=eager, alt=alt)
+    tab = ' tabindex="0" role="region" aria-label="Phone screen"' if "scroll" in cls and scroll else ""
+    return f'<span class="{cls}"{style}><span class="iphone__screen"><span class="iphone__in"{tab}>{pic}</span></span></span>'
+
+
 def names(p):
     return (p["title"], p.get("title_es", p["title"]))
 
+
+ARROW = '<svg class="arrow" viewBox="0 0 120 74"><path d="M4 9c38-7 74-5 77 5 3 11-58 9-55 20 3 9 45 2 74 27M82 62l20 1-3-20"/></svg>'
 
 EYE = '''<svg class="eye" viewBox="0 0 56.4 46.5" aria-hidden="true"><g fill="currentColor"><path d="M56.3946 19.9946C56.3946 31.0374 43.7703 10.1933 28.1973 10.1933C12.6244 10.1933 0 31.0374 0 19.9946C0 8.95191 12.6244 0 28.1973 0C43.7703 0 56.3946 8.95191 56.3946 19.9946Z"/><path d="M0 26.448C0 15.4052 12.6244 36.2493 28.1973 36.2493C43.7703 36.2493 56.3946 15.4052 56.3946 26.448C56.3946 37.4907 43.7703 46.4426 28.1973 46.4426C12.6244 46.4426 0 37.4907 0 26.448Z"/><ellipse class="eye__pupil" cx="28.1973" cy="23.2" rx="10.9656" ry="8.29333"/></g></svg>'''
 
 
 def media(p, eager=False):
     kind, imgs = p["media"]
-    inner = "".join(img(i, eager=eager) for i in imgs)
+    inner = "".join((iphone if kind == "phones" or "nick-menu" in i else img)(i, eager=eager) for i in imgs)
     return f'<div class="media media--{kind}" aria-hidden="true">{inner}</div>'
 
 
@@ -323,9 +349,9 @@ def page(title, desc, body, og, cls=""):
 </head>
 <body class="{cls}">
 <a class="skip" href="#main" data-es="Ir al contenido">Skip to content</a>
-<header class="nav">
+<header class="nav" id="nav">
 <a class="nav__logo" href="index.html" aria-label="Felipe Ceballos">{EYE}<span>Felipe Ceballos</span></a>
-<nav aria-label="Main">{t("a", ("Work", "Trabajo"), extra=' href="index.html#work"')}{t("a", ("About", "Sobre mí"), extra=' href="index.html#about"')}{t("a", ("Contact", "Contacto"), extra=' href="#contact"')}
+<nav aria-label="Main">{t("a", ("Work", "Trabajo"), extra=' href="index.html#work"')}{t("a", ("About", "Sobre mí"), extra=' href="index.html#about"')}{t("a", ("Let's talk", "Hablemos"), "nav__talk", ' href="#contact"')}
 <button class="nav__lang" type="button" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main id="main">
@@ -334,9 +360,12 @@ def page(title, desc, body, og, cls=""):
 <footer class="foot" id="contact">
 {t("h2", ("Let's talk.", "Hablemos."), "foot__title")}
 <a class="foot__mail" href="mailto:{MAIL}">{MAIL}</a>
-<ul class="foot__links"><li><a href="https://www.linkedin.com/in/felipe-ceballos-6415481a9/">LinkedIn</a></li><li><a href="https://github.com/pipeceballos17-sketch">GitHub</a></li><li><a href="https://www.instagram.com/buildwith.felo/">Instagram</a></li><li><a href="https://wa.me/573227484159">WhatsApp</a></li><li class="foot__place">Bogotá, Colombia</li></ul>
+<div class="foot__row"><p class="scribble" aria-hidden="true">{t("span", ("check my socials", "mira mis redes"))}{ARROW}</p>
+<ul class="social glass"><li><a href="https://www.linkedin.com/in/felipe-ceballos-6415481a9/" aria-label="LinkedIn"><img src="assets/icon-linkedin.svg" alt="" width="30" height="30"></a></li><li><a href="https://github.com/pipeceballos17-sketch" aria-label="GitHub"><img src="assets/icon-github.svg" alt="" width="30" height="30"></a></li><li><a href="https://www.instagram.com/buildwith.felo/" aria-label="Instagram"><img src="assets/icon-instagram.svg" alt="" width="30" height="30"></a></li><li><a class="social__wa" href="https://wa.me/573227484159">WhatsApp</a></li></ul>
+<span class="foot__place">Bogotá, Colombia</span></div>
 </footer>
 <script src="site.js"></script>
+<script src="eye.js"></script>
 </body>
 </html>
 '''
@@ -345,7 +374,7 @@ def page(title, desc, body, og, cls=""):
 # ---------------------------------------------------------------- home
 def home():
     by = {p["slug"]: p for p in SITE}
-    items = "".join(f'<a class="shelf__item shelf__item--{k}" href="work-{s}.html" aria-label="{esc(by[s]["title"])}">{img(i, eager=True)}</a>' for i, s, k in SHELF)
+    items = "".join(f'<a class="shelf__item shelf__item--{k}" href="work-{s}.html" aria-label="{esc(by[s]["title"])}">{(iphone if k == "phone" else img)(i, eager=True)}</a>' for i, s, k in SHELF)
     filters = "".join(t("button", v, extra=f' type="button" data-filter="{k}" aria-pressed="false"') for k, v in DISC.items())
     tools = [
         (("Design", "Diseño"), "Figma, Blender"),
@@ -355,7 +384,8 @@ def home():
     rows = "".join(f'<div>{t("dt", a)}<dd>{b}</dd></div>' for a, b in tools)
     body = f'''<section class="hero">
 <div class="hero__text">
-{t("h1", ("I design brands and digital products, and I build them.", "Diseño marcas y productos digitales, y los construyo."))}
+<h1>{t("span", ("Hi!", "¡Hola!"), "hand")} {t("span", ("I design brands and digital products, and I build them.", "Diseño marcas y productos digitales, y los construyo."))}</h1>
+<p class="scribble scribble--drag" aria-hidden="true">{t("span", ("drag it", "arrástralo"))}{ARROW}</p>
 </div>
 <div class="shelf" id="shelf"><div class="shelf__track">{items}</div></div>
 </section>
@@ -389,10 +419,10 @@ def gallery(g):
         out.append("</div>")
     k = g["kind"]
     if k == "phones":
-        out.append(f'<div class="phones" style="--n:{max(4, len(g["imgs"]))}">' + "".join(img(i) for i in g["imgs"]) + "</div>")
+        out.append(f'<div class="phones" style="--n:{min(7, max(4, len(g["imgs"])))}">' + "".join(iphone(i) for i in g["imgs"]) + "</div>")
     elif k == "glubuddy":
         figs = json.loads((ROOT / "tools/glubuddy.json").read_text(encoding="utf8"))
-        out.append('<div class="phones phones--cap" style="--n:5">' + "".join(f'<figure>{img(f["img"], alt=f["t"][0])}<figcaption>{t("strong", f["t"])}{t("span", f["d"])}</figcaption></figure>' for f in figs) + "</div>")
+        out.append('<div class="phones phones--cap" style="--n:5">' + "".join(f'<figure>{iphone(f["img"], alt=f["t"][0])}<figcaption>{t("strong", f["t"])}{t("span", f["d"])}</figcaption></figure>' for f in figs) + "</div>")
     elif k in ("row", "wide", "grid2"):
         imgs = g["imgs"]
         step = 2 if k == "grid2" else len(imgs)
@@ -400,7 +430,7 @@ def gallery(g):
             out.append('<div class="row">' + "".join(img(i) for i in imgs[a:a + step]) + "</div>")
     elif k == "landing":
         d, m = g["imgs"]
-        out.append(f'<div class="land"><div class="land__d" tabindex="0" role="region" aria-label="Desktop page">{img(d)}</div><div class="land__m" tabindex="0" role="region" aria-label="Mobile page">{img(m)}</div></div>')
+        out.append(f'<div class="land"><div class="land__d" tabindex="0" role="region" aria-label="Desktop page">{img(d)}</div><div class="land__m">{iphone(m, scroll=True)}</div></div>')
     if g.get("note"):
         out.append(t("p", g["note"], "note"))
     if g.get("link"):

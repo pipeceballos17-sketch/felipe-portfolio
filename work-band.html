@@ -17,9 +17,9 @@
 </head>
 <body class="case">
 <a class="skip" href="#main" data-es="Ir al contenido">Skip to content</a>
-<header class="nav">
+<header class="nav" id="nav">
 <a class="nav__logo" href="index.html" aria-label="Felipe Ceballos"><svg class="eye" viewBox="0 0 56.4 46.5" aria-hidden="true"><g fill="currentColor"><path d="M56.3946 19.9946C56.3946 31.0374 43.7703 10.1933 28.1973 10.1933C12.6244 10.1933 0 31.0374 0 19.9946C0 8.95191 12.6244 0 28.1973 0C43.7703 0 56.3946 8.95191 56.3946 19.9946Z"/><path d="M0 26.448C0 15.4052 12.6244 36.2493 28.1973 36.2493C43.7703 36.2493 56.3946 15.4052 56.3946 26.448C56.3946 37.4907 43.7703 46.4426 28.1973 46.4426C12.6244 46.4426 0 37.4907 0 26.448Z"/><ellipse class="eye__pupil" cx="28.1973" cy="23.2" rx="10.9656" ry="8.29333"/></g></svg><span>Felipe Ceballos</span></a>
-<nav aria-label="Main"><a href="index.html#work" data-es="Trabajo">Work</a><a href="index.html#about" data-es="Sobre mí">About</a><a href="#contact" data-es="Contacto">Contact</a>
+<nav aria-label="Main"><a href="index.html#work" data-es="Trabajo">Work</a><a href="index.html#about" data-es="Sobre mí">About</a><a class="nav__talk" href="#contact" data-es="Hablemos">Let&#x27;s talk</a>
 <button class="nav__lang" type="button" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main id="main">
@@ -36,8 +36,11 @@
 <footer class="foot" id="contact">
 <h2 class="foot__title" data-es="Hablemos.">Let&#x27;s talk.</h2>
 <a class="foot__mail" href="mailto:pipe.ceballos17@gmail.com">pipe.ceballos17@gmail.com</a>
-<ul class="foot__links"><li><a href="https://www.linkedin.com/in/felipe-ceballos-6415481a9/">LinkedIn</a></li><li><a href="https://github.com/pipeceballos17-sketch">GitHub</a></li><li><a href="https://www.instagram.com/buildwith.felo/">Instagram</a></li><li><a href="https://wa.me/573227484159">WhatsApp</a></li><li class="foot__place">Bogotá, Colombia</li></ul>
+<div class="foot__row"><p class="scribble" aria-hidden="true"><span data-es="mira mis redes">check my socials</span><svg class="arrow" viewBox="0 0 120 74"><path d="M4 9c38-7 74-5 77 5 3 11-58 9-55 20 3 9 45 2 74 27M82 62l20 1-3-20"/></svg></p>
+<ul class="social glass"><li><a href="https://www.linkedin.com/in/felipe-ceballos-6415481a9/" aria-label="LinkedIn"><img src="assets/icon-linkedin.svg" alt="" width="30" height="30"></a></li><li><a href="https://github.com/pipeceballos17-sketch" aria-label="GitHub"><img src="assets/icon-github.svg" alt="" width="30" height="30"></a></li><li><a href="https://www.instagram.com/buildwith.felo/" aria-label="Instagram"><img src="assets/icon-instagram.svg" alt="" width="30" height="30"></a></li><li><a class="social__wa" href="https://wa.me/573227484159">WhatsApp</a></li></ul>
+<span class="foot__place">Bogotá, Colombia</span></div>
 </footer>
 <script src="site.js"></script>
+<script src="eye.js"></script>
 </body>
 </html>
