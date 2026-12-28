@@ -179,7 +179,7 @@ SITE = [
          media=("trio", ["v3/refruto-sheet", "v3/refruto-pour", "v3/refruto-glass"])),
     dict(slug="snipo", bg="#dcdcda", ink="#111", disc=["product", "brand", "web"], size=6,
          kind=("My product, in development", "Mi producto, en desarrollo"),
-         line=("A video editor for people who talk to the camera", "Un editor de video para quienes le hablan a la cámara"),
+         line=("A video editor for content creators", "Un editor de video para creadores de contenido"),
          idea=("Edit the words and the video follows.", "Editas las palabras y el video te sigue."),
          media=("phones", ["snipo/wf-cuts", "snipo/app2/videos"])),
     dict(slug="comped", bg="#f95200", ink="#0b0b0c", disc=["product", "brand", "web"], size=6, kind=CONCEPT,
@@ -404,7 +404,7 @@ def home():
     cols = "".join(f'<div>{t("h3", a)}<ul>{"".join(t("li", x) for x in v)}</ul></div>' for a, v in skills)
     jobs = [
         ("Croudy", ("I founded it. Brands pay creators for short videos.", "La fundé. Las marcas les pagan a creadores por videos cortos.")),
-        ("Snipo", ("I'm building it. A video editor for people who talk to the camera.", "La estoy construyendo. Un editor de video para gente que le habla a la cámara.")),
+        ("Snipo", ("I'm building it. A video editor for content creators.", "La estoy construyendo. Un editor de video para creadores de contenido.")),
         ("30X", ("Junior developer at Andrés Bilbao's company.", "Desarrollador junior en la compañía de Andrés Bilbao.")),
     ]
     rows = "".join(f'<div><dt>{a}</dt>{t("dd", b)}</div>' for a, b in jobs)
@@ -417,7 +417,7 @@ def home():
 <div class="shelf" id="shelf"><div class="shelf__track">{items}</div></div>
 </section>
 <section class="work" id="work">
-<div class="work__head">{t("h2", ("Work", "Trabajo"))}
+<div class="work__head"><div class="work__title">{t("h2", ("Work", "Trabajo"))}<span class="count" aria-live="polite">{len(SITE)}</span></div>
 <div class="filters" role="group" aria-label="Filter">{t("button", ("All", "Todo"), extra=' type="button" data-filter="all" aria-pressed="true"')}{filters}</div></div>
 <div class="grid" id="grid">{"".join(panel(p) for p in SITE)}</div>
 </section>

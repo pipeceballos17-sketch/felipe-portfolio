@@ -87,8 +87,8 @@ CASES = [
     {
         "slug": "snipo", "title": "Snipo",
         "eyebrow": ("Product · Brand · Build", "Producto · Marca · Desarrollo"),
-        "lead": ("A video editor for people who talk to the camera. Snipo cuts silences, filler words and retakes from Spanish and English videos. I designed and built it end to end: the cutting engine, the app, the brand and the waitlist site.",
-                 "Un editor de video para quienes le hablan a la cámara. Snipo corta silencios, muletillas y retomas de videos en español e inglés. Lo diseñé y construí completo: el motor de corte, la app, la marca y la web de lista de espera."),
+        "lead": ("A video editor for content creators. Snipo cuts silences, filler words and retakes from Spanish and English videos. I designed and built it end to end: the cutting engine, the app, the brand and the waitlist site.",
+                 "Un editor de video para creadores de contenido. Snipo corta silencios, muletillas y retomas de videos en español e inglés. Lo diseñé y construí completo: el motor de corte, la app, la marca y la web de lista de espera."),
         "meta": [
             (("Role", "Rol"), ("Founder, product designer, developer", "Fundador, diseñador de producto, desarrollador")),
             (("Platforms", "Plataformas"), ("iOS app · Website · Cutting engine", "App iOS · Sitio web · Motor de corte")),
@@ -222,7 +222,7 @@ COMMON = {
     "case.figma": ("All screens are organized in Figma, available on request.", "Todas las pantallas están organizadas en Figma, disponibles si las pides."),
     "case.croudy.card": ("Creator platform for LATAM brands", "Plataforma de creadores para marcas de LATAM"),
     "case.comped.card": ("Word-of-mouth app for restaurants and bars", "App de voz a voz para restaurantes y bares"),
-    "case.snipo.card": ("Video editor for people who talk to the camera", "Editor de video para quienes le hablan a la cámara"),
+    "case.snipo.card": ("Video editor for content creators", "Editor de video para creadores de contenido"),
     "case.kipu.card": ("Savings app and card for teenagers", "App de ahorro y tarjeta para adolescentes"),
     "case.peek.card": ("One photo a day, for close friends", "Una foto al día, para amigos cercanos"),
     "case.glubuddy.card": ("Glucose tracking for young people", "Seguimiento de glucosa para jóvenes"),

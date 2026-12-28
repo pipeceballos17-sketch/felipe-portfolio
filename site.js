@@ -128,17 +128,24 @@
 
   /* ---------- Filter by discipline ---------- */
   const filters = document.querySelectorAll("[data-filter]");
-  const panels = document.querySelectorAll(".panel");
+  const panels = [...document.querySelectorAll(".panel")];
+  const count = document.querySelector(".count");
+  /* each filter opens with the projects where that discipline comes first */
+  const rank = (p, d) => p.dataset.disc.split(" ").indexOf(d);
   filters.forEach((f) =>
     f.addEventListener("click", () => {
       const apply = () => {
         filters.forEach((o) => o.setAttribute("aria-pressed", String(o === f)));
         const shown = [];
-        panels.forEach((p) => {
-          p.hidden = f.dataset.filter !== "all" && !p.dataset.disc.split(" ").includes(f.dataset.filter);
+        const d = f.dataset.filter;
+        const order = d === "all" ? panels : [...panels].sort((a, b) => rank(a, d) - rank(b, d));
+        order.forEach((p) => {
+          p.parentNode.append(p);
+          p.hidden = d !== "all" && rank(p, d) < 0;
           p.style.gridColumn = "";
           if (!p.hidden) shown.push(p);
         });
+        if (count) count.textContent = shown.length;
         /* a half panel left alone in its row takes the whole row */
         if (f.dataset.filter !== "all") {
           let half = null;
