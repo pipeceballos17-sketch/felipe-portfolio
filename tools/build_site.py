@@ -432,7 +432,7 @@ def home():
     rows = "".join(f'<div><dt>{a}</dt>{t("dd", b)}</div>' for a, b in jobs)
     body = f'''<section class="hero">
 <div class="hero__text">
-<h1>{t("span", ("Hi,", "Hola,"), "hand")} {t("span", ("I design brands and apps", "diseño marcas y apps"))}</h1>
+<h1>{t("span", ("Hi!", "¡Hola!"), "hand")} {t("span", ("I design brands and apps", "Diseño marcas y apps"))}</h1>
 <p class="scribble scribble--drag" aria-hidden="true">{t("span", ("drag it", "arrástralo"))}{ARROW}</p>
 </div>
 {FILM}
