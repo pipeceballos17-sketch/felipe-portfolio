@@ -256,7 +256,7 @@ for p in SITE:
                 p.setdefault(k, old[p["slug"]][k])
 
 # The moving shelf on the first screen: (image, project, css kind)
-SHELF = [("kipu/k01", "kipu", "phone"), ("v3/nick-0", "nick", "wide"), ("v3/band-v4", "band", "wide"), ("comped/c01", "comped", "phone"), ("v3/refruto-glass", "refruto", "tall"),
+SHELF = [("kipu/k01", "kipu", "phone"), ("v3/nick-0", "nick", "wide"), ("v3/band-v4", "band", "wide"), ("comped/c01", "comped", "phone"), ("v3/refruto-logo", "refruto", "wide"),
          ("v3/film-24", "film", "photo"), ("v3/oam-0", "oam", "wide"), ("croudy/v3/reporte", "croudy", "phone"), ("v3/bio-portada", "biobricks", "wide"),
          ("peek/p14", "peek", "phone"), ("v3/gota-foto", "gotafria", "tall"), ("v3/morris-4", "morris", "wide"), ("snipo/wf-cuts", "snipo", "phone")]
 
