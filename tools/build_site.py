@@ -326,6 +326,28 @@ FILM = (f'<button class="film" type="button" aria-haspopup="dialog" aria-label="
 FILM_BOX = (f'<dialog class="cine" id="cine" aria-label="Felipe Ceballos, short film"><button class="cine__x" type="button" aria-label="Close">{CLOSE}</button>'
             f'<video controls playsinline preload="none" poster="assets/film/poster.jpg" src="assets/film/film.mp4" width="1920" height="1080"></video></dialog>')
 
+# Motion: the two films, right after the first screen. (slug, title, line, note, seconds)
+MOTION = [
+    ("canonical", ("Canonical", "Canonical"), ("Concept", "Concepto"),
+     ("A concept film I made for the brand on my own initiative. It takes one of their use cases, testing campaign posters with Gen Z before launch. The results shown are illustrative.",
+      "Un video concepto que hice para la marca por iniciativa propia. Toma uno de sus casos de uso, probar afiches de campaña con la Gen Z antes de lanzar. Los resultados que se ven son ilustrativos.")),
+    ("peek", ("Peek", "Peek"), ("My app concept", "Mi concepto de app"),
+     ("A photo a day with your friends, and a printed book at the end of the year.",
+      "Una foto al día con tus amigos, y un libro impreso al final del año.")),
+]
+
+
+def motion():
+    out = []
+    for slug, name, tag, line in MOTION:
+        v = f"assets/motion/{slug}"
+        out.append(f'<article class="reel"><button class="reel__play" type="button" aria-haspopup="dialog" aria-label="{esc(name[0])}, watch with sound" data-film="{v}.mp4" data-poster="{v}.jpg">'
+                   f'<video muted loop playsinline preload="none" poster="{v}.jpg" data-src="{v}-loop.mp4" width="1280" height="720" tabindex="-1" aria-hidden="true"></video>'
+                   f'<span class="film__cta">{PLAY}{t("span", ("Watch with sound", "Ver con sonido"))}</span></button>'
+                   f'<div class="reel__text"><h3>{t("span", name)} {t("span", tag, "reel__tag")}</h3>{t("p", line)}</div></article>')
+    return f'<section class="motion" id="motion">{t("h2", ("Motion", "Motion"))}<div class="motion__row">{"".join(out)}</div></section>'
+
+
 EYE = '''<svg class="eye" viewBox="0 0 56.4 46.5" aria-hidden="true"><g fill="currentColor"><path d="M56.3946 19.9946C56.3946 31.0374 43.7703 10.1933 28.1973 10.1933C12.6244 10.1933 0 31.0374 0 19.9946C0 8.95191 12.6244 0 28.1973 0C43.7703 0 56.3946 8.95191 56.3946 19.9946Z"/><path d="M0 26.448C0 15.4052 12.6244 36.2493 28.1973 36.2493C43.7703 36.2493 56.3946 15.4052 56.3946 26.448C56.3946 37.4907 43.7703 46.4426 28.1973 46.4426C12.6244 46.4426 0 37.4907 0 26.448Z"/><ellipse class="eye__pupil" cx="28.1973" cy="23.2" rx="10.9656" ry="8.29333"/></g></svg>'''
 
 
@@ -410,12 +432,13 @@ def home():
     rows = "".join(f'<div><dt>{a}</dt>{t("dd", b)}</div>' for a, b in jobs)
     body = f'''<section class="hero">
 <div class="hero__text">
-<h1>{t("span", ("Hi!", "¡Hola!"), "hand")} {t("span", ("I design brands and digital products, and I build them.", "Diseño marcas y productos digitales, y los construyo."))}</h1>
+<h1>{t("span", ("Hi,", "Hola,"), "hand")} {t("span", ("I design brands and apps", "diseño marcas y apps"))}</h1>
 <p class="scribble scribble--drag" aria-hidden="true">{t("span", ("drag it", "arrástralo"))}{ARROW}</p>
 </div>
 {FILM}
 <div class="shelf" id="shelf"><div class="shelf__track">{items}</div></div>
 </section>
+{motion()}
 <section class="work" id="work">
 <div class="work__head"><div class="work__title">{t("h2", ("Work", "Trabajo"))}<span class="count" aria-live="polite">{len(SITE)}</span></div>
 <div class="filters" role="group" aria-label="Filter">{t("button", ("All", "Todo"), extra=' type="button" data-filter="all" aria-pressed="true"')}{filters}</div></div>

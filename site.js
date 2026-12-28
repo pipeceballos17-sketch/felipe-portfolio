@@ -38,36 +38,45 @@
     io.observe(doodle.parentElement);
   }
 
-  /* ---------- Film: silent loop over the first screen, opens full size with sound ---------- */
-  const film = document.querySelector(".film");
+  /* ---------- Films: silent loops in the page, full size and with sound when opened ---------- */
   const cine = document.getElementById("cine");
-  if (film && cine) {
-    const loop = film.querySelector("video");
+  if (cine) {
     const full = cine.querySelector("video");
+    const own = { film: full.getAttribute("src"), poster: full.getAttribute("poster") };
     const light = navigator.connection && navigator.connection.saveData;
-    let near = false;
-    const play = () => {
-      if (calm || light || cine.open) return;
-      if (!loop.src) loop.src = loop.dataset.src;
-      loop.play().catch(() => {});
-    };
-    new IntersectionObserver((e) => {
-      near = e[0].isIntersecting;
-      if (near) play(); else loop.pause();
-    }).observe(film);
-    film.addEventListener("click", () => {
-      loop.pause();
-      cine.showModal();
-      root.style.overflow = "hidden";
-      full.currentTime = 0;
-      full.play().catch(() => {});
+    const loops = [];
+    document.querySelectorAll(".film, .reel__play").forEach((b) => {
+      const v = b.querySelector("video");
+      const item = { near: false, play: () => {
+        if (calm || light || cine.open || !item.near) return;
+        if (!v.src) v.src = v.dataset.src;
+        v.play().catch(() => {});
+      }, stop: () => v.pause() };
+      loops.push(item);
+      new IntersectionObserver((e) => {
+        item.near = e[0].isIntersecting;
+        if (item.near) item.play(); else item.stop();
+      }, { threshold: 0.2 }).observe(b);
+      b.addEventListener("click", () => {
+        loops.forEach((l) => l.stop());
+        const src = b.dataset.film || own.film;
+        if (full.getAttribute("src") !== src) {
+          full.poster = b.dataset.poster || own.poster;
+          full.src = src;
+        }
+        cine.setAttribute("aria-label", b.getAttribute("aria-label"));
+        cine.showModal();
+        root.style.overflow = "hidden";
+        full.currentTime = 0;
+        full.play().catch(() => {});
+      });
     });
     cine.addEventListener("click", (e) => { if (e.target !== full) cine.close(); });
     full.addEventListener("ended", () => { if (!document.fullscreenElement) cine.close(); });
     cine.addEventListener("close", () => {
       full.pause();
       root.style.overflow = "";
-      if (near) play();
+      loops.forEach((l) => l.play());
     });
   }
 
