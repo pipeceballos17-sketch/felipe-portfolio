@@ -209,7 +209,7 @@ SITE = [
          live="https://eirabarre.com", media=("site", ["v3/eira-0"])),
     dict(slug="gotafria", title="Gota Fría", bg="#1d241c", ink="#f4f4f2", disc=["brand"], size=12,
          kind=("Class project, 2024", "Proyecto de clase, 2024"),
-         line=("A mezcal with a face on the bottle", "Un mezcal con cara en la botella"),
+         line=("A mezcal brand with a twist", "Una marca de mezcal con un toque distinto"),
          idea=("The F is the nose. The drop is the tear.", "La F es la nariz. La gota es la lágrima."),
          lead=("Gota Fría means cold drop. It's a mezcal brand I made for Universos Visuales, a class at Universidad de los Andes: the name, the mark, the lettering, the label and the poster.",
                "Una marca de mezcal que hice para Universos Visuales, una clase de la Universidad de los Andes: el nombre, el símbolo, la letra, la etiqueta y el póster."),
